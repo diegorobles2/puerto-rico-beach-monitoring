@@ -1,5 +1,7 @@
 # Evidence sources and limits
 
+The [November 29 public-site verification](../docs/testing/project-site-evidence/2026-11-29/README.md) retains genuine Pages deployment provenance, anonymous browser results and screenshots. It distinguishes the deployed `3c9a9bd` release from newer `dev` artifacts and records GitHub documentation-link 429/503 responses rather than claiming full link acceptance.
+
 This website indexes evidence; its own build does not execute or establish the application's O1-O4 acceptance criteria. All four objectives remain partially verified.
 
 ## Retained fidelity and local performance artifacts
