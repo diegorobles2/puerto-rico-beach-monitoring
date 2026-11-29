@@ -1,6 +1,6 @@
 # Database setup
 
-Supabase hosts the project's PostgreSQL database. The NestJS backend connects through Knex; the React frontend does not connect to Supabase directly.
+Supabase hosts the project's PostgreSQL database. The NestJS backend connects through Knex; the React frontend does not connect to the database directly. Optional accounts use Supabase Auth from the browser with a publishable key; this does not grant browser access to application tables.
 
 ## Local configuration
 

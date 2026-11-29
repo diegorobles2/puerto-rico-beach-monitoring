@@ -7,5 +7,6 @@ import { IngestionModule } from './ingestion/ingestion.module';
 import { ReportsModule } from './reports/reports.module';
 import { SourceHealthModule } from './source-health/source-health.module';
 import { HealthController } from './health/health.controller';
-@Module({ imports: [DatabaseModule, BeachesModule, ConditionsModule, ReportsModule, DataSourcesModule, IngestionModule, SourceHealthModule], controllers: [HealthController] })
+import { AuthModule } from './auth/auth.module';
+@Module({ imports: [DatabaseModule, BeachesModule, ConditionsModule, ReportsModule, DataSourcesModule, IngestionModule, SourceHealthModule, AuthModule], controllers: [HealthController] })
 export class AppModule {}

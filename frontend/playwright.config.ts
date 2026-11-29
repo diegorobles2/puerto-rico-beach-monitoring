@@ -19,7 +19,12 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
     // Vite embeds this during build; preview-time configuration alone is insufficient.
-    env: { VITE_API_URL: '/api' },
+    env: {
+      VITE_API_URL: '/api',
+      // Synthetic Auth endpoint intercepted by tests; never use a shared project here.
+      VITE_SUPABASE_URL: 'https://fixture.supabase.co',
+      VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
+    },
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
     timeout: 120_000,

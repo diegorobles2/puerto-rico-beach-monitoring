@@ -8,7 +8,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
   configureHttp(app);
-  const config = new DocumentBuilder().setTitle('Puerto Rico Beach Monitoring API').setDescription('Beach safety, condition, and report endpoints.').setVersion('0.1.0').build();
+  const config = new DocumentBuilder().setTitle('Puerto Rico Beach Monitoring API').setDescription('Beach safety, condition, and report endpoints.').setVersion('0.1.0').addBearerAuth().build();
   SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
   await app.listen(Number(process.env.PORT) || 3000);
   app.get(IngestionScheduler).start();
