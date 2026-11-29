@@ -2,6 +2,8 @@
 
 Frontend unit tests use Vitest and React Testing Library. Backend unit and HTTP integration tests use Jest and Supertest. k6 verifies API load thresholds; browser-driven Playwright regression is tracked in #42.
 
+- [Optional authentication](authentication.md): Supabase configuration, session lifecycle, backend token verification, public browsing, and mocked-provider acceptance tests.
+
 - [API load and outage verification](../../tests/load/README.md): k6 workload, synthetic isolated fixtures, thresholds, and deterministic failure regression.
 - [DRNA water-quality slice](drna-water-quality-slice.md): test coverage, manual demonstration, and known gaps.
 - [DRNA sample freshness](drna-freshness.md): 48-hour sample policy, historical response/UI contract, boundaries, and release limitations.
