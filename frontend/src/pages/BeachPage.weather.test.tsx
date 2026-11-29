@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { act, render, screen, within, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BeachPage } from './BeachPage';
 import type { WeatherResponse } from '../types';
+import { chooseSelect } from '../test/select';
 
 vi.mock('../components/map/BeachMap', () => ({ BeachMap: () => <div>Map fixture</div> }));
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
@@ -24,6 +25,12 @@ function setup(weather: (id: number) => Promise<Response>) {
 }
 beforeEach(() => vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-17T01:00:00Z')));
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+async function reselectFirstBeach() {
+  const select = screen.getByRole('combobox', { name: 'Select beach' });
+  chooseSelect(select, '2');
+  await waitFor(() => expect(screen.getByRole('article', { name: 'Weather' })).toHaveAttribute('aria-busy', 'false'));
+  chooseSelect(select, '1');
+}
 describe('BeachPage weather requests', () => {
   it('retains only the selected beach forecast when a refresh fails and recovers on retry', async () => {
     let failed = false;
@@ -31,11 +38,11 @@ describe('BeachPage weather requests', () => {
     render(<BeachPage />);
     const card = screen.getByRole('article', { name: 'Weather' });
     await within(card).findByText('81°F');
-    failed = true; fireEvent.click(screen.getByRole('button', { name: 'Refresh NWS data' }));
+    failed = true; await reselectFirstBeach();
     await within(card).findByText(/Unable to load weather forecast/);
     expect(within(card).getByText(/Last-known forecast \(historical\)/)).toBeInTheDocument();
     expect(within(card).getByText('81°F')).toBeInTheDocument();
-    failed = false; fireEvent.click(screen.getByRole('button', { name: 'Refresh NWS data' }));
+    failed = false; await reselectFirstBeach();
     await within(card).findByText('81°F');
     await screen.findByText('Tonight: Weather for beach 1');
     await waitFor(() => expect(within(card).queryByText(/Unable to load weather forecast/)).not.toBeInTheDocument());
@@ -48,7 +55,7 @@ describe('BeachPage weather requests', () => {
     render(<BeachPage />);
     const select = await screen.findByRole('combobox', { name: 'Select beach' });
     await waitFor(() => expect(resolveFirst).toBeDefined());
-    fireEvent.change(select, { target: { value: '2' } });
+    chooseSelect(select, '2');
     await screen.findByText('87°F');
     await act(async () => { resolveFirst(response(forecast(1))); });
     expect(screen.getByText('87°F')).toBeInTheDocument();
@@ -63,7 +70,7 @@ describe('BeachPage weather requests', () => {
     const card = screen.getByRole('article', { name: 'Weather' });
     await within(card).findByText('81°F');
     unavailable = true;
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh NWS data' }));
+    await reselectFirstBeach();
     await waitFor(() => expect(card).toHaveAttribute('aria-busy', 'false'));
     expect(within(card).getByText(/Last-known forecast \(historical\)/)).toBeInTheDocument();
     expect(within(card).getByText('81°F')).toBeInTheDocument();

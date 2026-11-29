@@ -1,4 +1,5 @@
 import { test, expect, NOW } from './fixtures';
+import AxeBuilder from '@axe-core/playwright';
 
 const user = {
   id: 'e9dbf6b6-b134-40ce-a0c1-f0b10837fcde', email: 'fixture@example.test',
@@ -7,6 +8,34 @@ const user = {
 };
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const accessToken = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: user.id, exp: NOW.getTime() / 1000 + 3600 })}.fixture`;
+
+test('account forms have usable desktop/mobile layouts and accessible login/register controls', async ({ page }) => {
+  for (const width of [360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#account');
+    await expect(page.getByRole('heading', { name: 'Log in', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Email', { exact: true })).toBeEnabled();
+    const size = await page.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth }));
+    expect(size.scrollWidth).toBeLessThanOrEqual(size.width);
+    await expect(page.getByRole('link', { name: 'Back to beaches', exact: true })).toHaveAttribute('href', '#beaches');
+    if (width === 390 || width === 1280) {
+      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(scan.violations.map(item => item.id)).toEqual([]);
+      await page.screenshot({ path: test.info().outputPath(`account-${width}.png`), fullPage: true });
+    }
+    await page.getByRole('button', { name: 'Create an account', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Create an account', exact: true })).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('autocomplete', 'new-password');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width === 390) {
+      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(scan.violations.map(item => item.id)).toEqual([]);
+      await page.screenshot({ path: test.info().outputPath('register-390.png'), fullPage: true });
+    }
+    await page.getByRole('button', { name: 'Use an existing account', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Log in', exact: true })).toBeVisible();
+  }
+});
 
 test('real Auth client logs in, restores after reload, and logs out without blocking public browsing', async ({ page, context }) => {
   await context.route('https://fixture.supabase.co/auth/v1/**', async route => {

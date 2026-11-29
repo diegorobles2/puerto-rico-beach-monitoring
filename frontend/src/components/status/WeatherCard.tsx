@@ -1,6 +1,7 @@
 import type { WeatherResponse } from '../../types';
 import { useEffect, useState } from 'react';
 import { NwsProvenance } from '../common/NwsProvenance';
+import { formatTimestamp } from '../../utils/formatTimestamp';
 
 export function WeatherCard({ condition, loading = false, error }: {
   condition?: WeatherResponse; loading?: boolean; error?: string;
@@ -25,7 +26,7 @@ export function WeatherCard({ condition, loading = false, error }: {
     && retrieved <= now && now - retrieved <= 6 * 60 * 60 * 1000
     && Date.parse(forecast.validFrom) <= now && now < Date.parse(forecast.validTo);
   const historical = loading || !!error || condition?.availability === 'stale' || !fresh;
-  return <article aria-label="Weather" aria-busy={loading} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+  return <article aria-label="Weather" aria-busy={loading} className="condition-card">
     <h2 className="text-lg font-semibold text-slate-900">Weather</h2>
     {loading && <p role="status">Loading weather forecast...</p>}
     {error && <p role="status">{error}. Current forecast could not be verified.</p>}
@@ -36,16 +37,16 @@ export function WeatherCard({ condition, loading = false, error }: {
     {forecast && condition?.availability !== 'unavailable' && <>
       {historical && <p role="status">Stale data: current weather forecast is unknown. Last-known forecast (historical).</p>}
       <p className="mt-3 font-semibold">{forecast.name}: {forecast.shortForecast}</p>
-      <dl className="mt-3 space-y-1">
+      <dl className="forecast-values">
         <div><dt>Air temperature (forecast)</dt><dd>{forecast.temperature}°{forecast.temperatureUnit}</dd></div>
         <div><dt>Wind (forecast)</dt><dd>{forecast.windSpeed} {forecast.windDirection}</dd></div>
         <div><dt>Precipitation probability</dt><dd>{forecast.precipitationProbabilityPercent == null ? 'Not reported' : `${forecast.precipitationProbabilityPercent}%`}</dd></div>
-        <div><dt>Forecast valid from</dt><dd><time dateTime={forecast.validFrom}>{forecast.validFrom}</time></dd></div>
-        <div><dt>Forecast valid until</dt><dd><time dateTime={forecast.validTo}>{forecast.validTo}</time></dd></div>
+        <div className="forecast-period"><dt>Forecast valid from</dt><dd><time dateTime={forecast.validFrom}>{formatTimestamp(forecast.validFrom)}</time></dd></div>
+        <div className="forecast-period"><dt>Forecast valid until</dt><dd><time dateTime={forecast.validTo}>{formatTimestamp(forecast.validTo)}</time></dd></div>
       </dl>
       <p className="mt-3">{forecast.detailedForecast}</p>
     </>}
     {condition && <NwsProvenance {...condition} />}
-    <p className="mt-3 text-sm">Weather forecasts are not live observations or a swimming-safety assessment. Check water quality, ocean risk, and official alerts separately.</p>
+    <p className="safety-note">Weather forecasts are not live observations or a swimming-safety assessment. Check water quality, ocean risk, and official alerts separately.</p>
   </article>;
 }

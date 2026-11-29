@@ -1,3 +1,4 @@
+import { chooseSelect, reselectBeach } from './select';
 import type { Page } from '@playwright/test';
 import { test, expect, beaches, waterQuality, oceanRisk, alerts as defaultAlerts,
   selectedAlerts, staleWaterQuality, staleOceanRisk, unavailableWaterQuality } from './fixtures';
@@ -8,7 +9,6 @@ const water = (page: Page) => page.getByRole('article').filter({
 const risk = (page: Page) => page.getByRole('article', { name: 'Ocean risk', exact: true });
 const alerts = (page: Page) => page.getByRole('article', { name: 'Alerts', exact: true });
 const select = (page: Page) => page.getByRole('combobox', { name: 'Select beach' });
-const refresh = (page: Page) => page.getByRole('button', { name: 'Refresh NWS data', exact: true });
 
 async function expectFreshWater(page: Page) {
   await expect(water(page).getByText('Advisory', { exact: true })).toBeVisible();
@@ -128,12 +128,12 @@ test.describe('stale empty alert response', () => {
   });
 });
 
-test('failed ocean refresh retains the last good forecast as historical, then recovers', async ({ page, failedConditionRequests }) => {
+test('failed ocean refetch on beach reselection retains history, then recovers', async ({ page, failedConditionRequests }) => {
   await page.goto('/');
   await expectCurrentNws(page);
   await expectFreshWater(page);
   failedConditionRequests.add('1/ocean-risk');
-  await refresh(page).click();
+  await reselectBeach(page, 1);
   await expect(risk(page)).toContainText('Unable to load ocean risk. Current risk could not be verified.');
   await expect(risk(page)).toHaveAttribute('aria-busy', 'false');
   await expect(risk(page)).toContainText('Current rip-current risk: unknown');
@@ -146,7 +146,7 @@ test('failed ocean refresh retains the last good forecast as historical, then re
   await expect(alerts(page)).toContainText('No active alerts reported by the latest NWS check.');
   await expectFreshWater(page);
   failedConditionRequests.delete('1/ocean-risk');
-  await refresh(page).click();
+  await reselectBeach(page, 1);
   await expectCurrentNws(page);
   await expect(risk(page)).not.toContainText('Unable to load ocean risk');
 });
@@ -154,7 +154,7 @@ test('failed ocean refresh retains the last good forecast as historical, then re
 for (const beachId of [1, 2]) {
   test(`failed alerts refresh at beach ${beachId} retains its own history without claiming current clearance`, async ({ page, failedConditionRequests }) => {
     await page.goto('/');
-    await select(page).selectOption(String(beachId));
+    await chooseSelect(page, select(page), String(beachId));
     if (beachId === 2) {
       await expect(alerts(page).getByText('Active alerts', { exact: true })).toBeVisible();
       await expect(water(page).getByText('Suitable', { exact: true })).toBeVisible();
@@ -163,7 +163,7 @@ for (const beachId of [1, 2]) {
       await expectCurrentNws(page);
     }
     failedConditionRequests.add(`${beachId}/alerts`);
-    await refresh(page).click();
+    await reselectBeach(page, beachId);
     await expect(alerts(page)).toContainText('Unable to load alerts. Current alerts could not be verified.');
     await expect(alerts(page)).toHaveAttribute('aria-busy', 'false');
     await expect(alerts(page)).not.toContainText('No active alerts reported');
@@ -190,7 +190,7 @@ test.describe('switching beaches with stale responses', () => {
   test('warnings and historical values follow the selected beach in both directions', async ({ page }) => {
     await page.goto('/');
     for (const beachId of [1, 2, 1]) {
-      await select(page).selectOption(String(beachId));
+      await chooseSelect(page, select(page), String(beachId));
       await expect(page.getByRole('heading', { name: beaches[beachId - 1].name, exact: true })).toBeVisible();
       if (beachId === 1) {
         await expect(water(page).getByRole('status')).toContainText('Last-known sample status: Advisory (historical).');

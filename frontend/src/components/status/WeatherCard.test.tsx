@@ -22,7 +22,9 @@ describe('WeatherCard', () => {
     expect(screen.getByText('Not reported')).toBeInTheDocument();
     expect(screen.getByText(/not live observations/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Read NWS source' })).toHaveAttribute('href', weather.sourceUrl);
-    expect(screen.getAllByText('2026-11-17T00:00:00Z', { selector: 'time' })).toHaveLength(2);
+    const times = screen.getAllByText('Nov 17, 2026, 12:00 AM UTC', { selector: 'time' });
+    expect(times).toHaveLength(2);
+    for (const time of times) expect(time).toHaveAttribute('datetime', '2026-11-17T00:00:00Z');
   });
 
   it.each(['stale', 'failed-refresh', 'loading', 'old-issuance', 'expired-period'])(
