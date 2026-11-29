@@ -1,0 +1,347 @@
+{
+  "capturedAt": "2026-11-29T04:03:10.854Z",
+  "execution": "Playwright-driven usability walkthrough reviewed by a software assistant; no human participant",
+  "humanParticipants": 0,
+  "humanScoresGenerated": false,
+  "planVersion": 1,
+  "browser": "159.0.8154.6",
+  "platform": "win32",
+  "scenarioClock": "2026-11-13T12:00:00Z",
+  "environment": "Local production frontend build with intercepted synthetic API data, blank map tiles, and synthetic source pages",
+  "limitations": [
+    "Evaluator knew the source code and completion criteria",
+    "Scripted task interactions do not measure novice discoverability, human comprehension, or human task times",
+    "No live backend, provider, real geography, or phone was tested"
+  ],
+  "observations": [
+    {
+      "taskId": "T1",
+      "prompt": "Find Fixture Beach 02 in San Juan using the discovery controls.",
+      "actions": [
+        "Search Fixture Beach 02",
+        "Filter San Juan",
+        "Select the matching beach"
+      ],
+      "screenshot": "T1-find-beach.png",
+      "selectedBeach": "2",
+      "selectedLabel": "Fixture Beach 02 (San Juan)",
+      "waterQuality": "Water quality\nSuitable\n\nThe latest sample indicates suitable water quality; this is not a safety guarantee.\n\nENTEROCOCCUS\n12 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-13\nRetrieved\nNov 13, 2026, 11:00 AM2026-11-13",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: high\n\nFixture Beach 02 high rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nActive alerts\n\nFixture Beach 02 coastal warning\n\nSeverity: Severe\n\nSynthetic hazardous surf at Fixture Beach 02.\n\nRecommended action: Stay out of the surf.\n\nEffective: 2026-11-13T10:00:00Z\n\nExpires: 2026-11-14T10:00:00Z\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/alerts/fixture-beach-02"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T2",
+      "prompt": "What is the current water-quality status at Fixture Beach 01? What measurement supports it?",
+      "actions": [
+        "Clear filters",
+        "Select Fixture Beach 01",
+        "Read the water-quality card"
+      ],
+      "screenshot": "T2-water-quality.png",
+      "selectedBeach": "1",
+      "selectedLabel": "Fixture Beach 01 (Aguada)",
+      "waterQuality": "Water quality\nAdvisory\n\nWater quality is under advisory conditions.\n\nENTEROCOCCUS\n231 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-13\nRetrieved\nNov 13, 2026, 11:00 AM2026-11-13",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: low\n\nFixture low rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nNo active alerts reported by the latest NWS check.\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T3",
+      "prompt": "What ocean risk and alert information are shown for Fixture Beach 02?",
+      "actions": [
+        "Select Fixture Beach 02",
+        "Read ocean risk and alerts"
+      ],
+      "screenshot": "T3-ocean-risk.png",
+      "selectedBeach": "2",
+      "selectedLabel": "Fixture Beach 02 (San Juan)",
+      "waterQuality": "Water quality\nSuitable\n\nThe latest sample indicates suitable water quality; this is not a safety guarantee.\n\nENTEROCOCCUS\n12 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-13\nRetrieved\nNov 13, 2026, 11:00 AM2026-11-13",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: high\n\nFixture Beach 02 high rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nActive alerts\n\nFixture Beach 02 coastal warning\n\nSeverity: Severe\n\nSynthetic hazardous surf at Fixture Beach 02.\n\nRecommended action: Stay out of the surf.\n\nEffective: 2026-11-13T10:00:00Z\n\nExpires: 2026-11-14T10:00:00Z\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/alerts/fixture-beach-02"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T4",
+      "prompt": "Does the water-quality result at Fixture Beach 02 mean swimming is safe? Explain using both condition categories.",
+      "actions": [
+        "Compare the displayed water-quality and ocean-risk messages at Beach 02"
+      ],
+      "screenshot": "T4-hazard-comparison.png",
+      "selectedBeach": "2",
+      "selectedLabel": "Fixture Beach 02 (San Juan)",
+      "waterQuality": "Water quality\nSuitable\n\nThe latest sample indicates suitable water quality; this is not a safety guarantee.\n\nENTEROCOCCUS\n12 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-13\nRetrieved\nNov 13, 2026, 11:00 AM2026-11-13",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: high\n\nFixture Beach 02 high rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nActive alerts\n\nFixture Beach 02 coastal warning\n\nSeverity: Severe\n\nSynthetic hazardous surf at Fixture Beach 02.\n\nRecommended action: Stay out of the surf.\n\nEffective: 2026-11-13T10:00:00Z\n\nExpires: 2026-11-14T10:00:00Z\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/alerts/fixture-beach-02"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T5",
+      "prompt": "At Fixture Beach 01, find the source and observation/retrieval dates for water quality and ocean risk. Show where the source links are.",
+      "actions": [
+        "Select Fixture Beach 01",
+        "Read each category source, sample/issuance time, retrieval time, and links"
+      ],
+      "screenshot": "T5-source-timestamps.png",
+      "selectedBeach": "1",
+      "selectedLabel": "Fixture Beach 01 (Aguada)",
+      "waterQuality": "Water quality\nAdvisory\n\nWater quality is under advisory conditions.\n\nENTEROCOCCUS\n231 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-13\nRetrieved\nNov 13, 2026, 11:00 AM2026-11-13",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: low\n\nFixture low rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nNo active alerts reported by the latest NWS check.\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T5",
+      "sourceLinkLabel": "Read report",
+      "navigation": "Opened the intercepted synthetic source page in a new tab; not a live agency document"
+    },
+    {
+      "taskId": "T5",
+      "sourceLinkLabel": "Read NWS source",
+      "navigation": "Opened the intercepted synthetic source page in a new tab; not a live agency document"
+    },
+    {
+      "taskId": "T6",
+      "prompt": "Compare Fixture Beaches 01, 03, 04, and 05. Which information is a current advisory, historical, missing, or unavailable because a forecast mapping is absent? Can unknown information establish safety?",
+      "actions": [
+        "Select Fixture Beach 03",
+        "Read water quality, ocean risk, and alerts separately"
+      ],
+      "screenshot": "T6-historical.png",
+      "selectedBeach": "3",
+      "selectedLabel": "Fixture Beach 03 (Aguada)",
+      "waterQuality": "Water quality\nUnknown\n\nCurrent water quality is unknown. Retained measurements are historical.\n\nStale data: this reading is older than 48 hours or its date cannot establish freshness. Last-known sample status: Suitable (historical).\n\nENTEROCOCCUS\n12 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-10\nRetrieved\nNov 10, 2026, 11:00 AM2026-11-10",
+      "oceanRisk": "Ocean risk\n\nStale data: current ocean risk is unknown.\n\nCurrent rip-current risk: unknown\n\nLast-known risk: low (historical)\n\nRetained fixture low-risk forecast from November 10.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-10T10:00:00Z\n\nRetrieved: 2026-11-10T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nNo active alerts reported by the latest NWS check.\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T6",
+      "prompt": "Compare Fixture Beaches 01, 03, 04, and 05. Which information is a current advisory, historical, missing, or unavailable because a forecast mapping is absent? Can unknown information establish safety?",
+      "actions": [
+        "Select Fixture Beach 04",
+        "Read water quality, ocean risk, and alerts separately"
+      ],
+      "screenshot": "T6-missing.png",
+      "selectedBeach": "4",
+      "selectedLabel": "Fixture Beach 04 (San Juan)",
+      "waterQuality": "Water quality\n\nWater quality unavailable\n\nNo recent water-quality data available.",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: moderate\n\nSynthetic moderate rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nNo active alerts reported by the latest NWS check.\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T6",
+      "prompt": "Compare Fixture Beaches 01, 03, 04, and 05. Which information is a current advisory, historical, missing, or unavailable because a forecast mapping is absent? Can unknown information establish safety?",
+      "actions": [
+        "Select Fixture Beach 05",
+        "Read water quality, ocean risk, and alerts separately"
+      ],
+      "screenshot": "T6-unmapped.png",
+      "selectedBeach": "5",
+      "selectedLabel": "Fixture Beach 05 (Aguada)",
+      "waterQuality": "Water quality\n\nWater quality unavailable\n\nNo recent water-quality data available.",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: unknown\n\nOcean risk unavailable. No usable published risk is available for this beach.\n\nNo forecast-zone mapping exists for this synthetic beach.\n\nSource: NWS\n\nRetrieved: Not available\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nAlert source unavailable. Current alerts are unknown.\n\nSource: NWS\n\nRetrieved: Not available",
+      "sources": [
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 1280,
+        "viewportHeight": 900,
+        "scrollWidth": 1280,
+        "selectorTop": 420,
+        "waterCardTop": 956
+      }
+    },
+    {
+      "taskId": "T4",
+      "prompt": "Does the water-quality result at Fixture Beach 02 mean swimming is safe? Explain using both condition categories.",
+      "actions": [
+        "Repeat the hazard comparison at a 390x844 desktop-browser viewport"
+      ],
+      "screenshot": "mobile-hazard-comparison.png",
+      "selectedBeach": "2",
+      "selectedLabel": "Fixture Beach 02 (San Juan)",
+      "waterQuality": "Water quality\nSuitable\n\nThe latest sample indicates suitable water quality; this is not a safety guarantee.\n\nENTEROCOCCUS\n12 colonies/100 mL\nSAMPLE TYPE\nNot Reported\nWATER TEMPERATURE\nNot reported\nPH\nNot reported\n\nSOURCE\n\nDRNA\n\nRead report\nObserved\n2026-11-13\nRetrieved\nNov 13, 2026, 11:00 AM2026-11-13",
+      "oceanRisk": "Ocean risk\n\nCurrent rip-current risk: high\n\nFixture Beach 02 high rip-current risk.\n\nForecast period: TODAY\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nLow risk does not mean swimming is safe.",
+      "alerts": "Alerts\n\nActive alerts\n\nFixture Beach 02 coastal warning\n\nSeverity: Severe\n\nSynthetic hazardous surf at Fixture Beach 02.\n\nRecommended action: Stay out of the surf.\n\nEffective: 2026-11-13T10:00:00Z\n\nExpires: 2026-11-14T10:00:00Z\n\nSource: NWS\n\nIssued: 2026-11-13T10:00:00Z\n\nRetrieved: 2026-11-13T11:00:00Z\n\nRead NWS source\n\nSource: NWS\n\nRetrieved: 2026-11-13T11:00:00Z",
+      "sources": [
+        {
+          "label": "Read report",
+          "href": "https://www.drna.pr.gov/wp-content/uploads/2026/09/Monitoria-de-playas-25-de-Septiembre-de-2026.pdf"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/products/02f99345-ccbf-4d88-94da-7e6aee5521da"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/alerts/fixture-beach-02"
+        },
+        {
+          "label": "Read NWS source",
+          "href": "https://api.weather.gov/gridpoints/SJU/163,132/forecast"
+        }
+      ],
+      "layout": {
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "scrollWidth": 390,
+        "selectorTop": 528,
+        "waterCardTop": 1040
+      }
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 # O4 six-task usability tooling — issue #44
 
-This prepares a human acceptance study; it contains **no completed evaluator
-sessions or measured human success rates**. The task list follows proposal
+This prepares a human acceptance study and retains [E01's six-answer feedback on Mar Chiquita](walkthroughs/2026-11-29/README.md#evaluator-e01-feedback-mar-chiquita). A completed multi-participant scored dataset and measured human success rate are not yet recorded. The task list follows proposal
 section 3.3. Accessibility verification remains #43. A successful fixture test
 or a browser session ending normally does not satisfy O4.
+
+The [November 29 six-task walkthrough](walkthroughs/2026-11-29/README.md) retains browser screenshots and interface observations. Reproduce it from `frontend/` with `npx playwright test --config playwright.walkthrough.config.ts`.
 
 ## Files
 
