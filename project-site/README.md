@@ -11,6 +11,8 @@ npm run preview
 
 The build validates the manifest, type-checks the site, and writes the static website to `dist/`. Preview serves that production output locally. Any static server can serve the directory as a unit, including under a URL subpath.
 
+Build from a Git checkout: Vite embeds its `HEAD` commit in repository-documentation links, so they refer to the same revision CI validated rather than an older fixed snapshot. Commit new documentation before publishing the build. The built static files need no Git installation. See [evidence sources and limits](EVIDENCE.md) for the CI run cited by the objective summaries and the deployed-demo check.
+
 ## Add evidence
 
 1. Review the generated report and every supporting file for public distribution. Remove credentials, private data, and unrelated run output. For an HTML report, preserve the relative layout of required assets and attachments.

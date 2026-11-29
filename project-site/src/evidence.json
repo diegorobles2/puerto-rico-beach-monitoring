@@ -4,9 +4,9 @@
     "title": "Beach discovery",
     "status": "partial",
     "statusLabel": "Partially verified · Browser fixtures",
-    "summary": "Playwright covers map loading, search, filtering, geolocation, and beach details with local fixtures. Issue #42 is closed. The available local run metadata records a failed run.",
+    "summary": "Playwright covers map loading, search, filtering, geolocation, and beach details with synthetic fixtures. The November 18, 2026 frontend CI run passed all 49 browser tests, including discovery scenarios. This verifies those scenarios, not live-source accuracy or full O1 acceptance.",
     "testCommands": [{ "cwd": "frontend", "command": "npm run test:e2e -- discovery.e2e.ts" }],
-    "references": ["frontend/e2e/README.md"],
+    "references": ["frontend/e2e/README.md", "project-site/EVIDENCE.md"],
     "artifacts": []
   },
   {
@@ -14,9 +14,9 @@
     "title": "Condition freshness and availability",
     "status": "partial",
     "statusLabel": "Partially verified · Freshness scenarios",
-    "summary": "Browser fixtures exercise stale and unavailable conditions. The available local Playwright run metadata records a failed run. The freshness notes describe backend checks and remaining acceptance work.",
+    "summary": "The November 18, 2026 frontend CI run passed all 49 browser tests, including stale, unavailable, and refresh-failure scenarios. These synthetic checks support freshness handling; they do not establish live-provider accuracy or seven-day ingestion reliability.",
     "testCommands": [{ "cwd": "frontend", "command": "npm run test:e2e -- conditions.e2e.ts" }],
-    "references": ["frontend/e2e/README.md", "docs/testing/drna-freshness.md", "docs/testing/nws-staleness-and-failure.md"],
+    "references": ["frontend/e2e/README.md", "docs/testing/drna-freshness.md", "docs/testing/nws-staleness-and-failure.md", "project-site/EVIDENCE.md"],
     "artifacts": []
   },
   {
@@ -37,7 +37,7 @@
     "title": "Usability and accessibility",
     "status": "partial",
     "statusLabel": "Partially verified · Human usability results pending",
-    "summary": "The repository documents synthetic usability checks, automated accessibility coverage, and a manual accessibility check. Human usability task scores are pending.",
+    "summary": "The repository documents synthetic usability checks, automated accessibility coverage, and limited browser-assisted visual checks. Screen-reader, real-phone, actual browser-zoom, and other manual accessibility checks remain pending or inconclusive. Human usability task scores are pending.",
     "testCommands": [
       { "cwd": "frontend", "command": "npm run test:usability" },
       { "cwd": "frontend", "command": "npm run test:e2e -- accessibility.e2e.ts usability.e2e.ts" }

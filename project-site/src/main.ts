@@ -21,8 +21,8 @@ function appendGroup(parent: HTMLElement, title: string, content: HTMLElement) {
 
 const objectives = document.querySelector<HTMLUListElement>('#objectives')!;
 const repository = document.querySelector<HTMLAnchorElement>('#repository')!;
-// This published revision contains every Markdown reference in the index.
-const evidenceRevision = '6a7f79113c0b6d7845652e9d914750e3f873a310';
+// Match the documentation revision to the checkout validated and built by CI.
+const evidenceRevision = import.meta.env.VITE_EVIDENCE_REVISION;
 
 for (const objective of manifest as Objective[]) {
   const item = document.createElement('li');
