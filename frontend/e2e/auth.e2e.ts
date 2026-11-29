@@ -69,3 +69,29 @@ test('an expired session with a rejected refresh token returns to login', async 
   await expect(page.getByLabel('Email', { exact: true })).toBeEnabled();
   await expect(page.getByText(/Signed in as/)).toHaveCount(0);
 });
+
+test('registration delivery and rate-limit errors give actionable guidance without leaking provider text', async ({ page, context }) => {
+  let limited = false;
+  let requests = 0;
+  await context.route('https://fixture.supabase.co/auth/v1/**', route => {
+    requests++;
+    return route.fulfill({ status: limited ? 429 : 400, headers: {
+      'x-supabase-api-version': '2024-01-01',
+      'access-control-expose-headers': 'x-supabase-api-version',
+    }, json: {
+      code: limited ? 'over_email_send_rate_limit' : 'email_address_not_authorized',
+      msg: 'PRIVATE provider detail',
+    } });
+  });
+  await page.goto('/#account');
+  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByLabel('Email', { exact: true }).fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill('fixture password');
+  await page.getByRole('button', { name: 'Register', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Confirmation emails cannot currently be sent');
+  limited = true;
+  await page.getByRole('button', { name: 'Register', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Please wait before trying again');
+  await expect(page.getByRole('alert')).not.toContainText('PRIVATE');
+  expect(requests).toBe(2); // Only explicit submissions; no automatic signup retries.
+});

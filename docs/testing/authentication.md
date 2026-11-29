@@ -24,6 +24,12 @@ Get the project URL and **publishable** key from the project's API settings/Conn
 
 No database migrations or Data API grants are needed. Existing application-table restrictions remain in place.
 
+For a frontend Docker build, pass the same two public Auth values as `--build-arg VITE_SUPABASE_URL=...` and `--build-arg VITE_SUPABASE_PUBLISHABLE_KEY=...`. They are compiled into public browser assets; changing runtime container variables does not update them. Render Static Sites use the frontend environment variables during their build instead. Backend values remain runtime environment variables.
+
+Registration errors use safe messages for rejected addresses, restricted email delivery, rate limits, password-policy failures, and disabled signups. They do not echo the provider's raw message or disclose whether an account exists. A rate-limit message does not assume an exact waiting time or automatically repeat the signup request.
+
+To check mail delivery, open the project's Auth email/SMTP settings and inspect whether custom SMTP is enabled. With the built-in sender, public recipients and throughput are restricted; see [Supabase SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp). For custom delivery, enter provider credentials only in Supabase's SMTP settings, verify the sender with that provider, keep email confirmation enabled, and test delivery to an intended recipient outside the Supabase team. Do not put SMTP credentials into frontend variables. Public `/auth/v1/settings` can confirm email signup/confirmation flags but cannot prove SMTP configuration or successful delivery.
+
 ## Session and security behavior
 
 - Supabase's pinned JavaScript client handles browser session persistence, refresh, and confirmation callbacks. The UI follows initial-session, refreshed-session, and signed-out events; a late restoration result cannot replace a newer sign-out. An expired refresh token leads back to login.

@@ -23,7 +23,24 @@ export async function login(email: string, password: string): Promise<void> {
 
 export async function register(email: string, password: string): Promise<boolean> {
   const { data, error } = await auth().signUp({ email: email.trim(), password });
-  if (error) throw new Error('Unable to register. Check your details or try again later.');
+  if (error) {
+    switch (error.code) {
+      case 'email_address_invalid':
+        throw new Error('This email address was rejected. Use a real email address where you can receive confirmation messages.');
+      case 'email_address_not_authorized':
+        throw new Error('Confirmation emails cannot currently be sent to this address. Contact the project team.');
+      case 'over_email_send_rate_limit':
+      case 'over_request_rate_limit':
+        throw new Error('Too many registration attempts or confirmation emails. Please wait before trying again.');
+      case 'weak_password':
+        throw new Error('Your password does not meet the account security requirements. Try a longer password with a mix of characters.');
+      case 'signup_disabled':
+      case 'email_provider_disabled':
+        throw new Error('New account registration is currently unavailable. Please try again later.');
+      default:
+        throw new Error('Unable to register. Check your details or try again later.');
+    }
+  }
   return !!data.session;
 }
 

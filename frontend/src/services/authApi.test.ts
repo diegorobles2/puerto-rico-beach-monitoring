@@ -36,6 +36,21 @@ describe('auth client', () => {
     sdk.signUp.mockResolvedValue({ data: { session: null }, error: { message: 'failure' } });
     await expect(register('fixture@example.test', 'fixture password')).rejects.toThrow('Unable to register');
   });
+  it.each([
+    ['email_address_invalid', 'This email address was rejected'],
+    ['email_address_not_authorized', 'Confirmation emails cannot currently be sent'],
+    ['over_email_send_rate_limit', 'Please wait before trying again'],
+    ['over_request_rate_limit', 'Please wait before trying again'],
+    ['weak_password', 'password does not meet'],
+    ['signup_disabled', 'registration is currently unavailable'],
+    ['email_provider_disabled', 'registration is currently unavailable'],
+    ['email_exists', 'Unable to register'],
+    ['user_already_exists', 'Unable to register'],
+  ])('gives safe guidance for %s without echoing provider details', async (code, message) => {
+    sdk.signUp.mockResolvedValue({ data: { session: null }, error: { code, message: 'PRIVATE provider detail' } });
+    await expect(register('fixture@example.test', 'fixture password')).rejects.toThrow(message);
+    await expect(register('fixture@example.test', 'fixture password')).rejects.not.toThrow('PRIVATE');
+  });
   it('signs out the current browser and reports failures', async () => {
     sdk.signOut.mockResolvedValue({ error: null });
     await logout();
