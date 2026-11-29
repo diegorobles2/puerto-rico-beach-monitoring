@@ -1,0 +1,129 @@
+{
+  "sourceCommit": "3c9a9bd252da4c496c1c188b9d0727b1a360713a",
+  "branch": "issue-81-verification-evidence",
+  "capturedAt": "2026-11-29T04:26:13.105Z",
+  "environment": "Windows local; deterministic fixture replay; in-memory persistence; Supertest HTTP; no external provider or database writes",
+  "inputs": [
+    {
+      "sha256": "d06ed1acc655e40700c47e03c0b840da4473dd7d2628c6b0716c2cf73c9013a8",
+      "path": "backend/src/verification/fixtures/source-api-fidelity.v1.json",
+      "normalizedLfSha256": "f96ea484532ff555976701fc272a95eb081e5f5fc65a978c9e85cf7622f15fd1"
+    },
+    {
+      "sha256": "7196840b6b55bb885edeccaf7106a72fde35f7a569dbb03d5c9d19d79e73dcaf",
+      "path": "backend/package-lock.json",
+      "normalizedLfSha256": "cbff7ca43e92ba3bf712cb997b4a229bfb02983a27883b4dfed02ee8f3d41003"
+    },
+    {
+      "sha256": "8f388507fd89fbd2ba5cad1a2b6688e7974869b28243afa08d20d138d56fdac4",
+      "path": "backend/src/data-sources/drna/fixtures/monitoring-results-pdf-text.txt",
+      "normalizedLfSha256": "2f20eedbd1b9546a13020feb9ae5f7e159e4c45736bedda0151bebb5762f3cac"
+    },
+    {
+      "sha256": "fa6890dfc633603875d1b77239829b776ed05845ef10edf362deb836abe3e72c",
+      "path": "backend/src/data-sources/nws/fixtures/alerts-active-success.json",
+      "normalizedLfSha256": "e3b5b501e85b8640d80399f1006b06d8327baa834d4a87de6cac0db73eb9ddab"
+    },
+    {
+      "sha256": "43e71d3c20939cf23cce25e700b8721700ef53ad9bee795036dc69e76b798306",
+      "path": "backend/src/data-sources/nws/fixtures/surf-forecast-success.json",
+      "normalizedLfSha256": "91abedc782386ec8e710e31eff1e40e8c74695398170f3e796b484d685dd832e"
+    }
+  ],
+  "platform": "Microsoft Windows NT 10.0.26300.0",
+  "node": "v22.23.5",
+  "runs": [
+    {
+      "log": "baseline-json.txt",
+      "exitCode": 0,
+      "finishedAt": "2026-11-29T04:26:13.105Z",
+      "startedAt": "2026-11-29T04:26:06.844Z",
+      "cwd": "backend",
+      "name": "baseline-json",
+      "expectedExitCode": 0,
+      "command": "node node_modules/ts-node/dist/bin.js src/verification/verify-source-api-fidelity.ts --format json --output ../project-site/public/evidence/fidelity/2026-11-29/baseline.json"
+    },
+    {
+      "log": "baseline-csv.txt",
+      "exitCode": 0,
+      "finishedAt": "2026-11-29T04:24:51.6126778Z",
+      "startedAt": "2026-11-29T04:24:43.4329123Z",
+      "cwd": "backend",
+      "name": "baseline-csv",
+      "expectedExitCode": 0,
+      "command": "node node_modules/ts-node/dist/bin.js src/verification/verify-source-api-fidelity.ts --format csv --output C:\\Capstone\\project-site\\public\\evidence\\fidelity\\2026-11-29/baseline.csv"
+    },
+    {
+      "log": "corrupt-case.txt",
+      "exitCode": 1,
+      "finishedAt": "2026-11-29T04:24:58.8605826Z",
+      "startedAt": "2026-11-29T04:24:51.6126778Z",
+      "cwd": "backend",
+      "name": "corrupt-case",
+      "expectedExitCode": 1,
+      "command": "node node_modules/ts-node/dist/bin.js src/verification/verify-source-api-fidelity.ts --corrupt-case drna-rw22-2026-09-21 --output C:\\Capstone\\project-site\\public\\evidence\\fidelity\\2026-11-29/corrupt-case.json"
+    },
+    {
+      "log": "corrupt-field.txt",
+      "exitCode": 1,
+      "finishedAt": "2026-11-29T04:25:05.7235082Z",
+      "startedAt": "2026-11-29T04:24:58.8682346Z",
+      "cwd": "backend",
+      "name": "corrupt-field",
+      "expectedExitCode": 1,
+      "command": "node node_modules/ts-node/dist/bin.js src/verification/verify-source-api-fidelity.ts --corrupt-field drna-rw22-2026-09-21:api.status --threshold 100 --output C:\\Capstone\\project-site\\public\\evidence\\fidelity\\2026-11-29/corrupt-field.json"
+    },
+    {
+      "log": "regression-tests.txt",
+      "exitCode": 0,
+      "finishedAt": "2026-11-29T04:25:16.5542401Z",
+      "startedAt": "2026-11-29T04:25:05.7235082Z",
+      "cwd": "backend",
+      "name": "regression-tests",
+      "expectedExitCode": 0,
+      "command": "node node_modules/jest/bin/jest.js --runInBand src/verification/verify-source-api-fidelity.spec.ts --json --outputFile C:\\Capstone\\project-site\\public\\evidence\\fidelity\\2026-11-29/regression-tests.json"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "baseline-csv.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline-json.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "baseline.csv",
+      "sha256": "022c3c84dc003d0b63ac55ca3e5662119a76b11eb74670a2ba4b9f6fa844dcf9"
+    },
+    {
+      "path": "baseline.json",
+      "sha256": "ce112c208b1e0020f28b7b78e3e965243ae219c64020952dfdb37b89a1097811"
+    },
+    {
+      "path": "corrupt-case.json",
+      "sha256": "0763ce16ab6cd77f01bea2be6e8c68f299f7920f74af9dd560c89d1f6ea4da37"
+    },
+    {
+      "path": "corrupt-case.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "corrupt-field.json",
+      "sha256": "b2d1bd0ff275a64f8d989253462d728f9df0234eee731570ef7590b41ec5559b"
+    },
+    {
+      "path": "corrupt-field.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "regression-tests.json",
+      "sha256": "2b46a71519c9746aa145a6a52e4544f29d3ccf60841a15ef80aaf697fcd517c5"
+    },
+    {
+      "path": "regression-tests.txt",
+      "sha256": "84a9a907bc5b340203dbfa3e34524e454917492958cd809a8d81d6545b294f9f"
+    }
+  ]
+}

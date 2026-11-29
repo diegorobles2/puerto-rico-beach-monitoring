@@ -2,6 +2,8 @@
 
 Working-tree implementation for issue #41; not a deployed-environment certification. The generated raw reports remain locally in `tests/load/results/` and are ignored by git.
 
+Preservation update, November 29: all four original JSON reports were recovered and copied byte-for-byte into the tracked [project-site evidence directory](../../project-site/public/evidence/performance/2026-11-03/). See the [reviewed evidence record](../../docs/testing/final-verification-evidence.md) for hashes, raw-metric checks, dates, provenance limits and the pending hosted experiment. No load test was rerun. The remainder of this file is the original dated verification record.
+
 ## Environment
 
 - Windows development laptop, Intel Core i5-1235U (12 logical processors), 16 GB RAM.

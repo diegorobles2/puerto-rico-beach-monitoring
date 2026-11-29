@@ -1,0 +1,245 @@
+﻿{
+    "originalTerminalCapture":  null,
+    "environment":  "LOCAL synthetic data; originals copied byte-for-byte; no load test executed",
+    "originalRunCommit":  null,
+    "files":  [
+                  {
+                      "target":  "http://localhost:3041",
+                      "requests":  71676,
+                      "publishedPath":  "performance/2026-11-03/acceptance.json",
+                      "allThresholdsPassed":  true,
+                      "generatedAt":  "2026-11-04T00:08:42.846Z",
+                      "originalPath":  "tests\\load\\results\\acceptance.json",
+                      "sha256":  "32b9ae85620d7d649f7d02c77459deb92aef0f776fc0e2191ee3f478b517b229",
+                      "copyMatchesOriginal":  true,
+                      "thresholds":  [
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:beaches}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "invalid_responses",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:ocean-risk}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:alerts}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:ocean-risk}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:water-quality}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:water-quality}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:beaches}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:alerts}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         }
+                                     ],
+                      "duration":  "10m0s",
+                      "vus":  50
+                  },
+                  {
+                      "target":  "http://localhost:3041",
+                      "requests":  24,
+                      "publishedPath":  "performance/2026-11-03/smoke.json",
+                      "allThresholdsPassed":  true,
+                      "generatedAt":  "2026-11-03T23:58:15.808Z",
+                      "originalPath":  "tests\\load\\results\\smoke.json",
+                      "sha256":  "5cea021fced9ed0a7d44f341b8548d1a30561ccdf4d7cfaa92a5f3cb6da14834",
+                      "copyMatchesOriginal":  true,
+                      "thresholds":  [
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:water-quality}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:water-quality}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "invalid_responses",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:alerts}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:ocean-risk}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:beaches}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:beaches}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:ocean-risk}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:alerts}",
+                                             "threshold":  "rate\u003c0.01"
+                                         }
+                                     ],
+                      "duration":  "5s",
+                      "vus":  1
+                  },
+                  {
+                      "target":  "http://localhost:3042",
+                      "requests":  8,
+                      "publishedPath":  "performance/2026-11-03/slow-threshold.json",
+                      "allThresholdsPassed":  false,
+                      "generatedAt":  "2026-11-03T23:59:54.636Z",
+                      "originalPath":  "tests\\load\\results\\slow-threshold.json",
+                      "sha256":  "957d51c090695c7c0d5013a66a8be9a3a28906a9a1be7100dd9add006789193d",
+                      "copyMatchesOriginal":  true,
+                      "thresholds":  [
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:water-quality}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_duration{endpoint:alerts}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "invalid_responses",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:beaches}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:alerts}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_duration{endpoint:ocean-risk}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_duration{endpoint:water-quality}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_duration{endpoint:beaches}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_failed{endpoint:ocean-risk}",
+                                             "threshold":  "rate\u003c0.01"
+                                         }
+                                     ],
+                      "duration":  "2s",
+                      "vus":  1
+                  },
+                  {
+                      "target":  "http://localhost:3042",
+                      "requests":  12,
+                      "publishedPath":  "performance/2026-11-03/http-threshold.json",
+                      "allThresholdsPassed":  false,
+                      "generatedAt":  "2026-11-04T00:01:21.908Z",
+                      "originalPath":  "tests\\load\\results\\http-threshold.json",
+                      "sha256":  "1b00652d75205b728c449c13a0303baea5b9184db48e45276031521b9489e381",
+                      "copyMatchesOriginal":  true,
+                      "thresholds":  [
+                                         {
+                                             "passed":  false,
+                                             "metric":  "invalid_responses",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_failed{endpoint:alerts}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:water-quality}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_failed{endpoint:ocean-risk}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_failed{endpoint:water-quality}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:ocean-risk}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:beaches}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         },
+                                         {
+                                             "passed":  false,
+                                             "metric":  "http_req_failed{endpoint:beaches}",
+                                             "threshold":  "rate\u003c0.01"
+                                         },
+                                         {
+                                             "passed":  true,
+                                             "metric":  "http_req_duration{endpoint:alerts}",
+                                             "threshold":  "p(95)\u003c=1000"
+                                         }
+                                     ],
+                      "duration":  "2s",
+                      "vus":  1
+                  }
+              ],
+    "preservationCommit":  "3c9a9bd252da4c496c1c188b9d0727b1a360713a",
+    "preservedAt":  "2026-11-29T04:25:00.4680733Z"
+}

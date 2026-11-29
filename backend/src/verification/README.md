@@ -1,5 +1,7 @@
 # Reproducible source-to-API fidelity check
 
+The [November 29 retained release-revision evidence](../../../docs/testing/final-verification-evidence.md) includes field-level JSON/CSV, commands, timestamps, input hashes, expected-failure controls, and the actual 12-test fidelity regression output. The older aggregate backend test counts below remain historical and are not counts from this new focused run.
+
 Run from `backend/`:
 
 ```bash

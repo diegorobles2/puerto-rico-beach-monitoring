@@ -2,6 +2,14 @@
 
 This website indexes evidence; its own build does not execute or establish the application's O1-O4 acceptance criteria. All four objectives remain partially verified.
 
+## Retained fidelity and local performance artifacts
+
+The [November 29 evidence record](../docs/testing/final-verification-evidence.md) retains release-revision fixture verification: 321/321 matching fields across 12 source cases, two correctly failing corruption controls, and 12 passing regression tests including independent DRNA expected-date validation. This is not a 321-record live-source accuracy measurement.
+
+The original November 3 local k6 acceptance, smoke, and two threshold-control JSON reports were recovered and copied unchanged into `public/evidence/performance/2026-11-03/`. The acceptance report verifies 50 configured VUs for ten minutes, 71,676 requests, the documented endpoint p95 latencies and zero HTTP error rates. Earlier claims that the raw report was absent are superseded by these retained artifacts. No original terminal capture or exact tested working-tree revision was recovered. Hosted performance remains pending.
+
+Objective download entries point to reviewed JSON/CSV and provenance files under `public/evidence/`, which the website build copies into its output. Run `node scripts/check-final-evidence.mjs` from the repository root to check integrity and summary claims without running a load test. Packaging these files does not establish that a release has deployed them or complete O1-O3 acceptance.
+
 ## Passing browser evidence
 
 The [Frontend CI run 44344283550](https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/44344283550), created November 18, 2026 at 16:11:22 UTC, completed successfully for source commit `6a7f79113c0b6d7845652e9d914750e3f873a310`. Its logs record:
