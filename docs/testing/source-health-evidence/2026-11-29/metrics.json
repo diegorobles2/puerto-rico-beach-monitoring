@@ -1,0 +1,34 @@
+{
+  "windowStart": "2026-11-22T03:00:00.000Z",
+  "windowEnd": "2026-11-29T03:00:00.000Z",
+  "metrics": [
+    {
+      "source": "drna",
+      "totalAttempts": 2,
+      "successfulAttempts": 0,
+      "failedAttempts": 2,
+      "expectedRuns": 28,
+      "coveredSlots": 2,
+      "missingRuns": 26,
+      "scheduleCoveragePercentage": 7.14,
+      "successPercentage": 0,
+      "averageDurationMs": 66020,
+      "lastAttemptAt": "2026-11-29T02:50:53.928Z",
+      "lastSuccessAt": null
+    },
+    {
+      "source": "nws",
+      "totalAttempts": 2,
+      "successfulAttempts": 2,
+      "failedAttempts": 0,
+      "expectedRuns": 336,
+      "coveredSlots": 2,
+      "missingRuns": 334,
+      "scheduleCoveragePercentage": 0.6,
+      "successPercentage": 100,
+      "averageDurationMs": 48656.5,
+      "lastAttemptAt": "2026-11-29T02:50:53.925Z",
+      "lastSuccessAt": "2026-11-29T02:50:53.925Z"
+    }
+  ]
+}

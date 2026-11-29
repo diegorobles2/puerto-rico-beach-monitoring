@@ -146,7 +146,7 @@ export function parseMonitoringRecords(text: string): { records: DrnaMonitoringR
   let rejectedRows = 0;
   for (const row of rows) {
     const parsed = row.includes('|') ? parsePipeRow(row) : parsePdfRow(row);
-    if (parsed) records.push(parsed); else rejectedRows++;
+    if (parsed) records.push({ ...parsed, beachId: parsed.beachId?.toUpperCase() ?? null }); else rejectedRows++;
   }
   return { records, rejectedRows, sourceRows: rows.length };
 }
