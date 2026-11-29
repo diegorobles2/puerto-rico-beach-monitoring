@@ -1,3 +1,4 @@
+import { chooseSelect, getSelectOptions } from './select';
 import { test, expect, beaches, waterQuality, oceanRisk, selectedBeach,
   selectedWaterQuality, selectedOceanRisk, selectedAlerts } from './fixtures';
 import type { Page } from '@playwright/test';
@@ -18,10 +19,10 @@ test('O1 map loading represents all 35 beaches and supports map selection', asyn
   const map = page.getByLabel('Beach map', { exact: true });
   await expect(map.locator('.leaflet-container')).toBeVisible();
   await expect(markers(page)).toHaveCount(35);
-  await expect(selection(page).locator('option')).toHaveText(optionLabels(beaches));
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(beaches));
   await expect(page.getByRole('region', { name: 'Find a beach' })).toBeVisible();
   await markers(page).nth(1).click();
-  await expect(selection(page)).toHaveValue('2');
+  await expect(selection(page)).toHaveAttribute('data-value', '2');
   await expect(page.getByRole('heading', { name: selectedBeach.name, exact: true })).toBeVisible();
   await expect(map.locator('.leaflet-popup-content')).toHaveText(`${selectedBeach.name}, ${selectedBeach.municipality}`);
 });
@@ -31,23 +32,23 @@ test('O1 search and municipality filters combine and clear', async ({ page }) =>
   const search = page.getByRole('searchbox', { name: 'Search beaches' });
   const municipality = page.getByRole('combobox', { name: 'Municipality', exact: true });
   await search.fill('Fixture Beach 02');
-  await expect(selection(page).locator('option')).toHaveText(optionLabels([selectedBeach]));
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels([selectedBeach]));
   await expect(markers(page)).toHaveCount(1);
   await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
-  await municipality.selectOption('San Juan');
+  await chooseSelect(page, municipality, 'San Juan');
   const subset = beaches.filter(beach => beach.municipality === 'San Juan');
-  await expect(selection(page).locator('option')).toHaveText(optionLabels(subset));
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(subset));
   await expect(markers(page)).toHaveCount(subset.length);
   await search.fill('Fixture Beach 02');
-  await expect(selection(page).locator('option')).toHaveText(optionLabels([selectedBeach]));
-  await municipality.selectOption('Aguada');
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels([selectedBeach]));
+  await chooseSelect(page, municipality, 'Aguada');
   await expect(page.getByRole('status').filter({ hasText: 'No beaches match your search.' })).toBeVisible();
   await expect(selection(page)).toHaveCount(0);
   await expect(markers(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
   await expect(search).toHaveValue('');
-  await expect(municipality).toHaveValue('');
-  await expect(selection(page).locator('option')).toHaveText(optionLabels(beaches));
+  await expect(municipality).toHaveAttribute('data-value', '');
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(beaches));
   await expect(markers(page)).toHaveCount(35);
 });
 
@@ -56,18 +57,19 @@ test('O1 granted geolocation sorts by deterministic distance and can be cleared'
   await context.setGeolocation({ latitude: nearest.latitude, longitude: nearest.longitude });
   await context.grantPermissions(['geolocation']);
   await page.goto('/');
-  await expect(selection(page).locator('option').first()).toHaveAttribute('value', '1');
+  expect((await getSelectOptions(page, selection(page)))[0].value).toBe('1');
   await page.getByRole('button', { name: 'Sort by nearest to me', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Beaches are sorted by distance from you.' })).toBeVisible();
-  await expect(selection(page).locator('option').first()).toHaveAttribute('value', String(nearest.id));
-  await expect(selection(page).locator('option').first()).toContainText('0 m');
+  const nearestOption = (await getSelectOptions(page, selection(page)))[0];
+  expect(nearestOption.value).toBe(String(nearest.id));
+  expect(nearestOption.text).toContain('0 m');
   await expect(markers(page)).toHaveCount(36); // 35 beaches plus the user's location.
-  await selection(page).selectOption(String(nearest.id));
+  await chooseSelect(page, selection(page), String(nearest.id));
   await expect(page.getByText('Distance from you:', { exact: true })).toBeVisible();
   await expect(page.getByRole('definition').filter({ hasText: /^0 m$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Stop using my location', exact: true }).click();
   await expect(markers(page)).toHaveCount(35);
-  await expect(selection(page).locator('option')).toHaveText(optionLabels(beaches));
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(beaches));
   await expect(page.getByText('Distance from you:', { exact: true })).toHaveCount(0);
 });
 
@@ -79,9 +81,9 @@ test('O1 denied geolocation leaves search and selection usable', async ({ page, 
   await page.getByRole('button', { name: 'Sort by nearest to me', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Location permission was denied.' })).toBeVisible();
   await expect(markers(page)).toHaveCount(35);
-  await expect(selection(page).locator('option')).toHaveText(optionLabels(beaches));
+  expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(beaches));
   await page.getByRole('searchbox', { name: 'Search beaches' }).fill(selectedBeach.name);
-  await expect(selection(page)).toHaveValue('2');
+  await expect(selection(page)).toHaveAttribute('data-value', '2');
   await expect(page.getByRole('heading', { name: selectedBeach.name, exact: true })).toBeVisible();
   await expect(water(page).getByText('Suitable', { exact: true })).toBeVisible();
 });
@@ -89,11 +91,11 @@ test('O1 denied geolocation leaves search and selection usable', async ({ page, 
 test('O1 selected beach details and all conditions belong to the selected beach', async ({ page }) => {
   await page.goto('/');
   await expect(water(page).getByText('Advisory', { exact: true })).toBeVisible();
-  await selection(page).selectOption(String(selectedBeach.id));
+  await chooseSelect(page, selection(page), String(selectedBeach.id));
   await expect(page.getByRole('heading', { name: selectedBeach.name, exact: true })).toBeVisible();
-  const details = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Beach details', exact: true }) });
+  const details = page.getByRole('region', { name: 'Beach details', exact: true });
   await expect(details.getByRole('definition')).toHaveText([
-    selectedBeach.municipality, `${selectedBeach.latitude}, ${selectedBeach.longitude}`,
+    selectedBeach.municipality, `${selectedBeach.latitude.toFixed(4)}, ${selectedBeach.longitude.toFixed(4)}`,
   ]);
   await expect(water(page).getByText('Suitable', { exact: true })).toBeVisible();
   await expect(water(page)).toContainText(`${selectedWaterQuality.enterococcusValue} colonies/100 mL`);
@@ -107,7 +109,7 @@ test('O1 selected beach details and all conditions belong to the selected beach'
 
 test('O1 DRNA and NWS source links stay associated with their categories', async ({ page }) => {
   await page.goto('/');
-  await selection(page).selectOption(String(selectedBeach.id));
+  await chooseSelect(page, selection(page), String(selectedBeach.id));
   const links = [
     { card: water(page), name: 'Read report', href: waterQuality.sourceUrl! },
     { card: risk(page), name: 'Read NWS source', href: oceanRisk.sourceUrl! },
@@ -129,7 +131,7 @@ test.describe('O1 unavailable-category fallback', () => {
   test.use({ unavailableOceanRisk: true });
   test('unknown ocean risk preserves available water quality and alerts', async ({ page }) => {
     await page.goto('/');
-    await selection(page).selectOption(String(selectedBeach.id));
+    await chooseSelect(page, selection(page), String(selectedBeach.id));
     await expect(risk(page)).toContainText('Ocean risk unavailable. No usable published risk is available for this beach.');
     await expect(risk(page)).toContainText('Current rip-current risk: unknown');
     await expect(risk(page)).not.toContainText('Current rip-current risk: low');

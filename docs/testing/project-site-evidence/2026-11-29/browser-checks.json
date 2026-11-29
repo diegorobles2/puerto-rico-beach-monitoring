@@ -1,0 +1,236 @@
+{
+  "capturedAt": "2026-11-29T04:39:46.854Z",
+  "url": "https://diegorobles2.github.io/puerto-rico-beach-monitoring/",
+  "environment": "Anonymous live HTTPS; Chromium; no fixture interception",
+  "assets": [
+    {
+      "url": "https://diegorobles2.github.io/puerto-rico-beach-monitoring/assets/index-B4Ssgb8D.css",
+      "status": 200
+    },
+    {
+      "url": "https://diegorobles2.github.io/puerto-rico-beach-monitoring/assets/index-CT4iRz6Z.js",
+      "status": 200
+    },
+    {
+      "url": "https://diegorobles2.github.io/puerto-rico-beach-monitoring/assets/index-CT4iRz6Z.js",
+      "status": 200
+    },
+    {
+      "url": "https://diegorobles2.github.io/puerto-rico-beach-monitoring/assets/index-B4Ssgb8D.css",
+      "status": 200
+    }
+  ],
+  "errors": [],
+  "links": [
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/frontend/e2e/README.md",
+      "status": 503,
+      "contentCheck": {
+        "url": "https://raw.githubusercontent.com/diegorobles2/puerto-rico-beach-monitoring/3c9a9bd252da4c496c1c188b9d0727b1a360713a/frontend/e2e/README.md",
+        "status": 200,
+        "limitation": "GitHub HTML link returned HTTP 503; raw content availability checked separately"
+      },
+      "browserNavigation": {
+        "checkedAt": "2026-11-29T04:40:37.461Z",
+        "status": 503,
+        "title": "Unicorn! · GitHub"
+      }
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/project-site/EVIDENCE.md",
+      "status": 429,
+      "contentCheck": {
+        "url": "https://raw.githubusercontent.com/diegorobles2/puerto-rico-beach-monitoring/3c9a9bd252da4c496c1c188b9d0727b1a360713a/project-site/EVIDENCE.md",
+        "status": 200,
+        "limitation": "GitHub HTML link returned HTTP 429; raw content availability checked separately"
+      },
+      "browserNavigation": {
+        "checkedAt": "2026-11-29T04:40:37.905Z",
+        "status": 503,
+        "title": "Unicorn! · GitHub"
+      }
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/docs/testing/drna-freshness.md",
+      "status": 200
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/docs/testing/nws-staleness-and-failure.md",
+      "status": 200
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/tests/load/local-verification.md",
+      "status": 429,
+      "contentCheck": {
+        "url": "https://raw.githubusercontent.com/diegorobles2/puerto-rico-beach-monitoring/3c9a9bd252da4c496c1c188b9d0727b1a360713a/tests/load/local-verification.md",
+        "status": 200,
+        "limitation": "GitHub HTML link returned HTTP 429; raw content availability checked separately"
+      },
+      "browserNavigation": {
+        "checkedAt": "2026-11-29T04:40:38.089Z",
+        "status": 503,
+        "title": "Unicorn! · GitHub"
+      }
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/tests/load/README.md",
+      "status": 503,
+      "contentCheck": {
+        "url": "https://raw.githubusercontent.com/diegorobles2/puerto-rico-beach-monitoring/3c9a9bd252da4c496c1c188b9d0727b1a360713a/tests/load/README.md",
+        "status": 200,
+        "limitation": "GitHub HTML link returned HTTP 503; raw content availability checked separately"
+      },
+      "browserNavigation": {
+        "checkedAt": "2026-11-29T04:40:38.266Z",
+        "status": 503,
+        "title": "Unicorn! · GitHub"
+      }
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/tests/usability/README.md",
+      "status": 503,
+      "contentCheck": {
+        "url": "https://raw.githubusercontent.com/diegorobles2/puerto-rico-beach-monitoring/3c9a9bd252da4c496c1c188b9d0727b1a360713a/tests/usability/README.md",
+        "status": 200,
+        "limitation": "GitHub HTML link returned HTTP 503; raw content availability checked separately"
+      },
+      "browserNavigation": {
+        "checkedAt": "2026-11-29T04:40:38.456Z",
+        "status": 503,
+        "title": "Unicorn! · GitHub"
+      }
+    },
+    {
+      "url": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/docs/testing/accessibility.md",
+      "status": 200
+    }
+  ],
+  "navigation": [
+    {
+      "name": "Overview",
+      "target": "overview",
+      "passed": true
+    },
+    {
+      "name": "Architecture",
+      "target": "architecture",
+      "passed": true
+    },
+    {
+      "name": "Demo",
+      "target": "demo",
+      "passed": true
+    },
+    {
+      "name": "Evidence",
+      "target": "verification",
+      "passed": true
+    }
+  ],
+  "keyboard": [
+    {
+      "text": "Open the deployed beach monitoring app",
+      "href": "https://pr-beach-frontend.onrender.com",
+      "outline": "solid"
+    },
+    {
+      "text": "View repository on GitHub",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring",
+      "outline": "solid"
+    },
+    {
+      "text": "frontend/e2e/README.md",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/frontend/e2e/README.md",
+      "outline": "solid"
+    },
+    {
+      "text": "project-site/EVIDENCE.md",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/project-site/EVIDENCE.md",
+      "outline": "solid"
+    },
+    {
+      "text": "frontend/e2e/README.md",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/frontend/e2e/README.md",
+      "outline": "solid"
+    },
+    {
+      "text": "docs/testing/drna-freshness.md",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/docs/testing/drna-freshness.md",
+      "outline": "solid"
+    },
+    {
+      "text": "docs/testing/nws-staleness-and-failure.md",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/docs/testing/nws-staleness-and-failure.md",
+      "outline": "solid"
+    },
+    {
+      "text": "project-site/EVIDENCE.md",
+      "href": "https://github.com/diegorobles2/puerto-rico-beach-monitoring/blob/3c9a9bd252da4c496c1c188b9d0727b1a360713a/project-site/EVIDENCE.md",
+      "outline": "solid"
+    }
+  ],
+  "browser": "159.0.8154.6",
+  "status": 200,
+  "objectives": [
+    {
+      "title": "O1 · Beach discovery",
+      "status": "partial",
+      "summary": "Playwright covers map loading, search, filtering, geolocation, and beach details with synthetic fixtures. The November 18, 2026 frontend CI run passed all 49 browser tests, including discovery scenarios. This verifies those scenarios, not live-source accuracy or full O1 acceptance.",
+      "artifactCount": 0
+    },
+    {
+      "title": "O2 · Condition freshness and availability",
+      "status": "partial",
+      "summary": "The November 18, 2026 frontend CI run passed all 49 browser tests, including stale, unavailable, and refresh-failure scenarios. These synthetic checks support freshness handling; they do not establish live-provider accuracy or seven-day ingestion reliability.",
+      "artifactCount": 0
+    },
+    {
+      "title": "O3 · API performance and outage behavior",
+      "status": "partial",
+      "summary": "Local verification notes record a successful 50-user, 10-minute k6 run against the PostgreSQL-backed API. The raw acceptance report is absent from this checkout. The outage regression used injected failures, and hosted performance remains unverified.",
+      "artifactCount": 0
+    },
+    {
+      "title": "O4 · Usability and accessibility",
+      "status": "partial",
+      "summary": "The repository documents synthetic usability checks, automated accessibility coverage, and limited browser-assisted visual checks. Screen-reader, real-phone, actual browser-zoom, and other manual accessibility checks remain pending or inconclusive. Human usability task scores are pending.",
+      "artifactCount": 0
+    }
+  ],
+  "layout": [
+    {
+      "viewport": "1280x900",
+      "width": 1280,
+      "scrollWidth": 1280
+    },
+    {
+      "viewport": "390x844 desktop Chromium emulation",
+      "width": 390,
+      "scrollWidth": 390,
+      "objectiveColumns": "350px"
+    }
+  ],
+  "skipLink": "Tab focused visible skip link; Enter moved focus to main",
+  "sourceCommit": "3c9a9bd252da4c496c1c188b9d0727b1a360713a",
+  "accessibilityDocument": {
+    "url": "https://raw.githubusercontent.com/diegorobles2/puerto-rico-beach-monitoring/3c9a9bd252da4c496c1c188b9d0727b1a360713a/docs/testing/accessibility.md",
+    "status": 200,
+    "sha256": "cb6ed42367903526bab1ef26600f69e942bf40a1a82a34570cc699798eb2a7f7",
+    "limitationsPresent": true
+  },
+  "demo": {
+    "url": "https://pr-beach-frontend.onrender.com/",
+    "status": 200,
+    "title": "Puerto Rico Beach Monitoring",
+    "scope": "Demo link and frontend document only; backend availability and application acceptance not asserted"
+  },
+  "functionalChecksPassed": true,
+  "allHtmlLinksVerified": false,
+  "passed": false,
+  "limitations": [
+    "No physical phone, assistive-technology or complete accessibility certification",
+    "No Render backend availability, source accuracy, load test or O1-O4 acceptance claim",
+    "Source manifest and historic counts are checked against this deployed revision, not undeployed dev changes"
+  ],
+  "finishedAt": "2026-11-29T04:40:38.650Z"
+}

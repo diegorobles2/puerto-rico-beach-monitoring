@@ -1,8 +1,10 @@
-import { divIcon, type LeafletEventHandlerFnMap } from 'leaflet';
+import { divIcon, type LeafletEventHandlerFnMap, type Map as LeafletMap } from 'leaflet';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import type { Beach } from '../../types';
 import type { Coordinates } from '../../utils/distance';
 import { UserLocationMarker } from './UserLocationMarker';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../ui/button';
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -36,19 +38,39 @@ export function BeachMap({
   onSelect?: (beachId: number | string) => void;
   userLocation?: Coordinates | null;
 }) {
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const mapRef = useRef<LeafletMap | null>(null);
+  useEffect(() => {
+    if (!mapExpanded) return;
+    // Leaflet must measure its container after the phone map becomes visible.
+    const frame = requestAnimationFrame(() => {
+      mapRef.current?.invalidateSize();
+      if (beaches.length) mapRef.current?.fitBounds(beaches.map(beach => [beach.latitude, beach.longitude]), { padding: [24, 24], maxZoom: 12 });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mapExpanded, beaches]);
   return (
-    <section aria-label="Beach map" aria-describedby="beach-map-help" className="space-y-2">
-      <p id="beach-map-help" className="text-sm text-slate-700">
-        Select a marker with a mouse, or press Tab to reach a marker and Enter to select it. The beach list above offers the same choices.
-      </p>
+    <section id="beach-map" aria-label="Beach map" aria-describedby="beach-map-help" className="map-panel" data-expanded={mapExpanded}>
+      <Button type="button" variant="ghost" className="map-toggle" aria-expanded={mapExpanded} aria-controls="beach-map-canvas" onClick={() => setMapExpanded(value => !value)}>
+        {mapExpanded ? 'Hide map' : 'Show map'} <span aria-hidden="true">{mapExpanded ? '−' : '+'}</span>
+      </Button>
       <a
         href="#beach-conditions"
         className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:rounded focus:bg-white focus:px-3 focus:text-sky-800 focus:underline"
       >
         Skip map to beach conditions
       </a>
-      <div className="h-64 overflow-hidden rounded-lg sm:h-80">
-        <MapContainer center={[18.22, -66.59]} zoom={9} className="h-full w-full">
+      <div id="beach-map-canvas" className="map-canvas">
+        {/* MapContainer consumes bounds at mount; refit when the catalog first arrives. */}
+        <MapContainer
+          key={beaches.length ? 'catalog' : 'empty'}
+          center={beaches.length ? undefined : [18.22, -66.59]}
+          zoom={9}
+          bounds={beaches.length ? beaches.map(beach => [beach.latitude, beach.longitude] as [number, number]) : undefined}
+          boundsOptions={{ padding: [24, 24], maxZoom: 12 }}
+          whenReady={function (this: LeafletMap) { mapRef.current = this; }}
+          className="h-full w-full"
+        >
           <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           {beaches.map((beach) => {
             const selected = String(beach.id) === String(selectedBeachId);
@@ -81,6 +103,9 @@ export function BeachMap({
           {userLocation ? <UserLocationMarker position={[userLocation.latitude, userLocation.longitude]} /> : null}
         </MapContainer>
       </div>
+      <p id="beach-map-help" className="map-help">
+        Select a marker, or use the beach list above. Keyboard: Tab to a marker, then Enter to select.
+      </p>
     </section>
   );
 }

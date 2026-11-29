@@ -1,0 +1,218 @@
+{
+    "allowedBranches":  [
+                            "main"
+                        ],
+    "statuses":  [
+                     {
+                         "updatedAt":  "2026-11-29T03:57:43Z",
+                         "logUrl":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220601008",
+                         "createdAt":  "2026-11-29T03:57:43Z",
+                         "environmentUrl":  "https://diegorobles2.github.io/puerto-rico-beach-monitoring/",
+                         "state":  "success"
+                     },
+                     {
+                         "updatedAt":  "2026-11-29T03:57:33Z",
+                         "logUrl":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220601008",
+                         "createdAt":  "2026-11-29T03:57:33Z",
+                         "environmentUrl":  "",
+                         "state":  "in_progress"
+                     },
+                     {
+                         "updatedAt":  "2026-11-29T03:57:31Z",
+                         "logUrl":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220601008",
+                         "createdAt":  "2026-11-29T03:57:31Z",
+                         "environmentUrl":  "",
+                         "state":  "queued"
+                     },
+                     {
+                         "updatedAt":  "2026-11-29T03:57:30Z",
+                         "logUrl":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220601008",
+                         "createdAt":  "2026-11-29T03:57:30Z",
+                         "environmentUrl":  "",
+                         "state":  "queued"
+                     },
+                     {
+                         "updatedAt":  "2026-11-29T03:57:29Z",
+                         "logUrl":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220601008",
+                         "createdAt":  "2026-11-29T03:57:29Z",
+                         "environmentUrl":  "",
+                         "state":  "waiting"
+                     }
+                 ],
+    "workflowPermissions":  {
+                                "contents":  "read",
+                                "note":  "Read from versioned .github/workflows/project-site.yml; successful deployment confirms this run was authorized",
+                                "deployIdToken":  "write",
+                                "deployPages":  "write"
+                            },
+    "pages":  {
+                  "url":  "https://diegorobles2.github.io/puerto-rico-beach-monitoring/",
+                  "public":  true,
+                  "source":  {
+                                 "branch":  "main",
+                                 "path":  "/"
+                             },
+                  "buildType":  "workflow",
+                  "httpsEnforced":  true
+              },
+    "deployment":  {
+                       "createdAt":  "2026-11-29T03:57:28Z",
+                       "environment":  "github-pages",
+                       "ref":  "main",
+                       "id":  8139879192,
+                       "sha":  "3c9a9bd252da4c496c1c188b9d0727b1a360713a"
+                   },
+    "workflowRun":  {
+                        "conclusion":  "success",
+                        "createdAt":  "2026-11-29T03:57:05Z",
+                        "headSha":  "3c9a9bd252da4c496c1c188b9d0727b1a360713a",
+                        "jobs":  [
+                                     {
+                                         "completedAt":  "2026-11-29T03:57:27Z",
+                                         "conclusion":  "success",
+                                         "databaseId":  141220524390,
+                                         "name":  "build",
+                                         "startedAt":  "2026-11-29T03:57:09Z",
+                                         "status":  "completed",
+                                         "steps":  [
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:11Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Set up job",
+                                                           "number":  1,
+                                                           "startedAt":  "2026-11-29T03:57:09Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:12Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Run actions/checkout@v5",
+                                                           "number":  2,
+                                                           "startedAt":  "2026-11-29T03:57:11Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:16Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Run actions/setup-node@v5",
+                                                           "number":  3,
+                                                           "startedAt":  "2026-11-29T03:57:12Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:19Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Run npm ci",
+                                                           "number":  4,
+                                                           "startedAt":  "2026-11-29T03:57:16Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:20Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Run npm run test:evidence",
+                                                           "number":  5,
+                                                           "startedAt":  "2026-11-29T03:57:19Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:20Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Run npm run validate:evidence",
+                                                           "number":  6,
+                                                           "startedAt":  "2026-11-29T03:57:20Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:22Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Run npm run build",
+                                                           "number":  7,
+                                                           "startedAt":  "2026-11-29T03:57:20Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:23Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Upload production website",
+                                                           "number":  8,
+                                                           "startedAt":  "2026-11-29T03:57:22Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:25Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Upload GitHub Pages artifact",
+                                                           "number":  9,
+                                                           "startedAt":  "2026-11-29T03:57:23Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:25Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Post Run actions/setup-node@v5",
+                                                           "number":  17,
+                                                           "startedAt":  "2026-11-29T03:57:25Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:25Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Post Run actions/checkout@v5",
+                                                           "number":  18,
+                                                           "startedAt":  "2026-11-29T03:57:25Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:25Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Complete job",
+                                                           "number":  19,
+                                                           "startedAt":  "2026-11-29T03:57:25Z",
+                                                           "status":  "completed"
+                                                       }
+                                                   ],
+                                         "url":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220524390"
+                                     },
+                                     {
+                                         "completedAt":  "2026-11-29T03:57:42Z",
+                                         "conclusion":  "success",
+                                         "databaseId":  141220601008,
+                                         "name":  "deploy",
+                                         "startedAt":  "2026-11-29T03:57:32Z",
+                                         "status":  "completed",
+                                         "steps":  [
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:34Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Set up job",
+                                                           "number":  1,
+                                                           "startedAt":  "2026-11-29T03:57:33Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:41Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Deploy to GitHub Pages",
+                                                           "number":  2,
+                                                           "startedAt":  "2026-11-29T03:57:34Z",
+                                                           "status":  "completed"
+                                                       },
+                                                       {
+                                                           "completedAt":  "2026-11-29T03:57:41Z",
+                                                           "conclusion":  "success",
+                                                           "name":  "Complete job",
+                                                           "number":  3,
+                                                           "startedAt":  "2026-11-29T03:57:41Z",
+                                                           "status":  "completed"
+                                                       }
+                                                   ],
+                                         "url":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782/job/141220601008"
+                                     }
+                                 ],
+                        "status":  "completed",
+                        "updatedAt":  "2026-11-29T03:57:43Z",
+                        "url":  "https://github.com/diegorobles2/puerto-rico-beach-monitoring/actions/runs/46222620782"
+                    },
+    "capturedAt":  "2026-11-29T04:38:56.4350143Z"
+}

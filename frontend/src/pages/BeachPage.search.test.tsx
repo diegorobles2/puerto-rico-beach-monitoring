@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { chooseSelect, selectOptions } from '../test/select';
 import type { Beach, WaterQualityCondition } from '../types';
 import { BeachPage } from './BeachPage';
 
@@ -39,8 +40,8 @@ function stubGeolocation(respond: (success: PositionCallback, failure: PositionE
   });
 }
 
-const beachSelect = () => screen.getByRole('combobox', { name: 'Select beach' }) as HTMLSelectElement;
-const optionLabels = () => within(beachSelect()).getAllByRole('option').map((o) => o.textContent);
+const beachSelect = () => screen.getByRole('combobox', { name: 'Select beach' });
+const optionLabels = () => selectOptions(beachSelect());
 const search = (value: string) => fireEvent.change(screen.getByRole('searchbox', { name: 'Search beaches' }), { target: { value } });
 
 async function renderPage() {
@@ -78,7 +79,7 @@ describe('BeachPage search and filters', () => {
     mockApi();
     await renderPage();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Municipality' }), { target: { value: 'San Juan' } });
+    chooseSelect(screen.getByRole('combobox', { name: 'Municipality' }), 'San Juan');
 
     expect(optionLabels()).toEqual(['Balneario El Escambrón (San Juan)']);
   });
@@ -102,21 +103,21 @@ describe('BeachPage search and filters', () => {
   it('keeps the selected beach when it still matches the filter', async () => {
     mockApi();
     await renderPage();
-    fireEvent.change(beachSelect(), { target: { value: '12' } });
+    chooseSelect(beachSelect(), '12');
 
     search('balneario');
 
-    expect(beachSelect()).toHaveValue('12');
+    expect(beachSelect()).toHaveAttribute('data-value', '12');
   });
 
   it('moves the selection to the first match when the selected beach is filtered out', async () => {
     mockApi();
     await renderPage();
-    expect(beachSelect()).toHaveValue('5');
+    expect(beachSelect()).toHaveAttribute('data-value', '5');
 
     search('san juan');
 
-    await waitFor(() => expect(beachSelect()).toHaveValue('30'));
+    await waitFor(() => expect(beachSelect()).toHaveAttribute('data-value', '30'));
     expect(screen.getByRole('heading', { level: 2, name: 'Balneario El Escambrón' })).toBeInTheDocument();
   });
 
@@ -125,7 +126,7 @@ describe('BeachPage search and filters', () => {
     await renderPage();
     await screen.findByText('Suitable');
 
-    fireEvent.change(beachSelect(), { target: { value: '30' } });
+    chooseSelect(beachSelect(), '30');
 
     await screen.findByText('Advisory');
     const urls = fetchMock.mock.calls.map(([url]) => url);
@@ -157,14 +158,15 @@ describe('BeachPage geolocation', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sort by nearest to me' }));
 
-    await waitFor(() => expect(optionLabels()[0]).toMatch(/^Balneario El Escambrón \(San Juan\) · \d+(\.\d)? km$/));
+    await screen.findByText(/Beaches are sorted by distance from you/);
+    expect(optionLabels()[0]).toMatch(/^Balneario El Escambrón \(San Juan\) · \d+(\.\d)? km$/);
     expect(optionLabels().map((label) => label?.split(' (')[0])).toEqual([
       'Balneario El Escambrón',
       'Pico de Piedra',
       'Balneario de Rincón',
     ]);
     // The original selection is preserved; its distance appears in the details.
-    expect(beachSelect()).toHaveValue('5');
+    expect(beachSelect()).toHaveAttribute('data-value', '5');
     expect(screen.getByText('Distance from you:').nextElementSibling).toHaveTextContent(/\d+ km/);
   });
 

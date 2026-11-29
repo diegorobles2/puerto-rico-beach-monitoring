@@ -1,9 +1,10 @@
 import { test, expect, beaches, waterQuality, oceanRisk } from './fixtures';
+import { getSelectOptions } from './select';
 
 test('loads the real map and condition cards from a synthetic 35-location API', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Puerto Rico Beach Monitoring', exact: true })).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Select beach' }).locator('option')).toHaveCount(beaches.length);
+  expect(await getSelectOptions(page, page.getByRole('combobox', { name: 'Select beach' }))).toHaveLength(beaches.length);
   const map = page.getByLabel('Beach map', { exact: true });
   await expect(map).toBeVisible();
   await expect(map.locator('.leaflet-interactive')).toHaveCount(35);

@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'project-site/**'
+      - 'scripts/check-final-evidence.mjs'
       - 'frontend/**'
       - 'backend/**'
       - 'docs/**'
@@ -14,6 +15,7 @@ on:
     branches: [main]
     paths:
       - 'project-site/**'
+      - 'scripts/check-final-evidence.mjs'
       - 'frontend/**'
       - 'backend/**'
       - 'docs/**'
@@ -48,6 +50,8 @@ jobs:
       - run: npm ci
       - run: npm run test:evidence
       - run: npm run validate:evidence
+      - name: Verify retained fidelity and performance evidence
+        run: node ../scripts/check-final-evidence.mjs
       - run: npm run build
       - name: Upload production website
         uses: actions/upload-artifact@v7

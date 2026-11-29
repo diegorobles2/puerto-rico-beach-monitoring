@@ -1,6 +1,16 @@
 # Evidence sources and limits
 
+The [November 29 public-site verification](../docs/testing/project-site-evidence/2026-11-29/README.md) retains genuine Pages deployment provenance, anonymous browser results and screenshots. It distinguishes the deployed `3c9a9bd` release from newer `dev` artifacts and records GitHub documentation-link 429/503 responses rather than claiming full link acceptance.
+
 This website indexes evidence; its own build does not execute or establish the application's O1-O4 acceptance criteria. All four objectives remain partially verified.
+
+## Retained fidelity and local performance artifacts
+
+The [November 29 evidence record](../docs/testing/final-verification-evidence.md) retains release-revision fixture verification: 321/321 matching fields across 12 source cases, two correctly failing corruption controls, and 12 passing regression tests including independent DRNA expected-date validation. This is not a 321-record live-source accuracy measurement.
+
+The original November 3 local k6 acceptance, smoke, and two threshold-control JSON reports were recovered and copied unchanged into `public/evidence/performance/2026-11-03/`. The acceptance report verifies 50 configured VUs for ten minutes, 71,676 requests, the documented endpoint p95 latencies and zero HTTP error rates. Earlier claims that the raw report was absent are superseded by these retained artifacts. No original terminal capture or exact tested working-tree revision was recovered. Hosted performance remains pending.
+
+Objective download entries point to reviewed JSON/CSV and provenance files under `public/evidence/`, which the website build copies into its output. Run `node scripts/check-final-evidence.mjs` from the repository root to check integrity and summary claims without running a load test. Packaging these files does not establish that a release has deployed them or complete O1-O3 acceptance.
 
 ## Passing browser evidence
 

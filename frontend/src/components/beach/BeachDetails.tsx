@@ -3,9 +3,8 @@ import { formatDistance } from '../../utils/distance';
 
 export function BeachDetails({ beach, distanceKm = null }: { beach: Beach; distanceKm?: number | null }) {
   return (
-    <section>
-      <h2 className="font-semibold">Beach details</h2>
-      <dl className="mt-1 space-y-1 text-sm text-slate-700">
+    <section aria-label="Beach details" className="beach-details">
+      <dl>
         {beach.municipality ? (
           <div>
             <dt className="inline font-medium">Municipality: </dt>
@@ -21,7 +20,7 @@ export function BeachDetails({ beach, distanceKm = null }: { beach: Beach; dista
         <div>
           <dt className="inline font-medium">Coordinates: </dt>
           <dd className="inline">
-            {beach.latitude}, {beach.longitude}
+            {beach.latitude.toFixed(4)}, {beach.longitude.toFixed(4)}
           </dd>
         </div>
       </dl>
