@@ -122,6 +122,7 @@ test.describe('keyboard access', () => {
     await expect(page.getByRole('listbox')).toBeVisible();
     await expect(page.getByRole('option').and(page.locator('[data-value="1"]'))).toBeFocused();
     await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(selection(page)).toHaveAttribute('data-value', String(selectedBeach.id));
     await expect(page.getByRole('heading', { level: 2, name: selectedBeach.name, exact: true })).toBeVisible();
