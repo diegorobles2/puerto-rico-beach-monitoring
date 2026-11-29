@@ -21,6 +21,28 @@ function service(responses: Response[], extractedText: string | string[] = extra
 }
 
 describe('DrnaService', () => {
+  it('treats mixed-case source station IDs as one station without rejecting shared coordinates', async () => {
+    const current = [
+      extractedRow.replace('RW-22', 'RW-38'),
+      extractedRow.replace('21-Sep-2026 RW-22', '22-Sep-2026 Rw-38'),
+    ].join('\n');
+    const adapter = service([
+      response(archive), response(notification), response(pdf), response(notification), response(pdf),
+    ], current);
+    const catalog = await adapter.service.getCatalog();
+    expect(catalog.stations).toHaveLength(1);
+    expect(catalog.stations[0].stationId).toBe('RW-38');
+    expect(catalog.observations).toHaveLength(1);
+    expect(catalog.observations[0]).toMatchObject({ stationId: 'RW-38', source: { observedAt: '22-Sep-2026' } });
+  });
+
+  it('still rejects genuinely different stations sharing coordinates', async () => {
+    const current = [extractedRow, extractedRow.replace('RW-22', 'RW-38')].join('\n');
+    const adapter = service([
+      response(archive), response(notification), response(pdf), response(notification), response(pdf),
+    ], current);
+    await expect(adapter.service.getCatalog()).rejects.toThrow('share coordinates');
+  });
   it('discovers the latest source and maps its newest station result', async () => {
     const adapter = service([response(archive), response(notification), response(pdf), response(notification), response(pdf)]);
 
@@ -71,6 +93,14 @@ describe('DrnaService', () => {
 });
 
 describe('findLatestRecord', () => {
+  it('canonicalizes station IDs in both PDF and pipe-delimited rows', () => {
+    const rows = parseMonitoringRecords([
+      extractedRow.replace('RW-22', 'Rw-22'),
+      '2026-09-22|rw-38|Fixture beach|18.3|-67.1|Route 5|Routine|10|29|8',
+    ].join('\n'));
+    expect(rows.records.map(record => record.beachId)).toEqual(['RW-22', 'RW-38']);
+    expect(rows.rejectedRows).toBe(0);
+  });
   it('uses the last matching row and preserves less-than values', () => {
     expect(
       findLatestRecord(

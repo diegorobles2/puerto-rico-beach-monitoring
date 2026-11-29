@@ -71,3 +71,9 @@ overridden by deterministic in-memory query fixtures. It covers module registrat
 both source histories, stale boundaries, failures, missing history, zone exclusions,
 and existing health endpoint compatibility without PostgreSQL or Supabase access.
 The service, exporter, and CLI tests remain separate focused checks.
+
+## Measured production baseline (#78)
+
+The [November 22-29, 2026 assessment](source-health-evidence/2026-11-29/README.md) retains real read-only JSON/CSV exports and selected history rows. DRNA recorded two failed attempts and 7.14% slot coverage; NWS recorded two successful attempts and 0.60% slot coverage. The owner confirmed Render Free hosting. These results do not demonstrate continuous operation or O2 reachability acceptance.
+
+The same investigation reproduced a DRNA catalog failure caused by mixed-case station IDs. Uppercase normalization passed 51 focused DRNA/fidelity tests, and an adapter-only live check returned 35 stations and 35 observations. Production persistence and deployment of that fix remain separate verification steps. The retained report distinguishes this successful diagnostic from the failed historical baseline.

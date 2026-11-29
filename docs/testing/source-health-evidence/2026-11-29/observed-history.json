@@ -1,0 +1,102 @@
+{
+  "capturedAt": "2026-11-29T03:42:05.822Z",
+  "transactionReadOnly": "on",
+  "report": {
+    "windowStart": "2026-11-22T03:00:00.000Z",
+    "windowEnd": "2026-11-29T03:00:00.000Z",
+    "metrics": [
+      {
+        "source": "drna",
+        "totalAttempts": 2,
+        "successfulAttempts": 0,
+        "failedAttempts": 2,
+        "expectedRuns": 28,
+        "coveredSlots": 2,
+        "missingRuns": 26,
+        "scheduleCoveragePercentage": 7.14,
+        "successPercentage": 0,
+        "averageDurationMs": 66020,
+        "lastAttemptAt": "2026-11-29T02:50:53.928Z",
+        "lastSuccessAt": null
+      },
+      {
+        "source": "nws",
+        "totalAttempts": 2,
+        "successfulAttempts": 2,
+        "failedAttempts": 0,
+        "expectedRuns": 336,
+        "coveredSlots": 2,
+        "missingRuns": 334,
+        "scheduleCoveragePercentage": 0.6,
+        "successPercentage": 100,
+        "averageDurationMs": 48656.5,
+        "lastAttemptAt": "2026-11-29T02:50:53.925Z",
+        "lastSuccessAt": "2026-11-29T02:50:53.925Z"
+      }
+    ]
+  },
+  "history": [
+    {
+      "source": "nws",
+      "source_key": "scheduled-run",
+      "started_at": "2026-11-25T19:31:54.453Z",
+      "finished_at": "2026-11-25T19:32:46.707Z",
+      "succeeded": true,
+      "duration_ms": 52254,
+      "published_at": "2026-11-25T08:11:00.000Z"
+    },
+    {
+      "source": "drna",
+      "source_key": "scheduled-run",
+      "started_at": "2026-11-25T19:31:54.454Z",
+      "finished_at": "2026-11-25T19:33:09.047Z",
+      "succeeded": false,
+      "duration_ms": 74593,
+      "published_at": null
+    },
+    {
+      "source": "nws",
+      "source_key": "scheduled-run",
+      "started_at": "2026-11-29T02:50:53.925Z",
+      "finished_at": "2026-11-29T02:51:38.984Z",
+      "succeeded": true,
+      "duration_ms": 45059,
+      "published_at": "2026-11-28T20:10:00.000Z"
+    },
+    {
+      "source": "drna",
+      "source_key": "scheduled-run",
+      "started_at": "2026-11-29T02:50:53.928Z",
+      "finished_at": "2026-11-29T02:51:51.375Z",
+      "succeeded": false,
+      "duration_ms": 57447,
+      "published_at": null
+    }
+  ],
+  "coverage": [
+    {
+      "source": "nws",
+      "earliest_attempt": "2026-11-06T02:43:03.926Z",
+      "latest_attempt": "2026-11-29T03:39:29.003Z",
+      "latest_success": "2026-11-29T03:39:29.003Z",
+      "attempts": "43"
+    },
+    {
+      "source": "drna",
+      "earliest_attempt": "2026-11-06T02:43:03.929Z",
+      "latest_attempt": "2026-11-29T03:36:55.987Z",
+      "latest_success": "2026-11-06T03:42:34.708Z",
+      "attempts": "32"
+    }
+  ],
+  "observations": {
+    "latest_sample": "2026-10-20T04:00:00.000Z",
+    "latest_retrieval": "2026-11-06T03:43:25.505Z",
+    "observations": "71"
+  },
+  "latestObservation": {
+    "sampled_at": "2026-10-20T04:00:00.000Z",
+    "retrieved_at": "2026-11-06T03:43:25.505Z",
+    "source_url": "https://www.drna.pr.gov/wp-content/uploads/2026/10/Monitoria-de-playas-30-de-octubre-de-2026.pdf"
+  }
+}
