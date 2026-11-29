@@ -7,8 +7,9 @@ A beach-centered decision-support app that combines DRNA water-quality measureme
 - DRNA PDF ingestion and PostgreSQL persistence are implemented.
 - NWS forecast-zone mapping, reviewed coordinate fallbacks, risk/alert ingestion, and persistence are implemented.
 - Public REST endpoints serve water-quality, ocean-risk, and alert information from stored data.
+- NWS weather forecasts use exact-coordinate point mappings and a server-side cache; the weather card stays separate from water quality and ocean risk. See [weather coverage and cache policy](docs/testing/nws-weather.md).
 - DRNA and NWS ingestion run automatically while the backend server is running. One-shot commands remain available for setup and manual refreshes.
-- Authentication and community-report submission are not implemented.
+- Optional Supabase email/password registration, login/logout, and browser session restoration are implemented. A backend token guard protects `/auth/me`; public beach reads require no account. See [authentication setup and verification](docs/testing/authentication.md). Community-report submission remains unimplemented.
 
 ## Stack and layout
 
@@ -26,7 +27,7 @@ docs/testing/             Schedulers, API states, CI, and verification
 
 ## Prerequisites
 
-- Node.js 20 or later and npm
+- Node.js 22.13+ in the Node 22 line (recommended), or Node 24+, and npm
 - A Supabase PostgreSQL project for application data
 - Network access to Supabase, DRNA, and api.weather.gov
 - Docker with PostgreSQL 16 only if reproducing the optional local database-integration tests

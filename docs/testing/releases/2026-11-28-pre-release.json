@@ -1,0 +1,94 @@
+{
+  "capturedAt": "2026-11-29T03:23:20.746Z",
+  "timezone": "UTC",
+  "purpose": "Read-only pre-release baseline; not verification of the pending release",
+  "frontend": {
+    "url": "https://pr-beach-frontend.onrender.com",
+    "status": 200,
+    "title": "Puerto Rico Beach Monitoring"
+  },
+  "backend": {
+    "/health/live": {
+      "status": 200,
+      "cors": "https://pr-beach-frontend.onrender.com",
+      "response": {
+        "status": "ok"
+      }
+    },
+    "/health/ready": {
+      "status": 200,
+      "cors": "https://pr-beach-frontend.onrender.com",
+      "response": {
+        "status": "ready"
+      }
+    },
+    "/health/sources": {
+      "status": 200,
+      "cors": "https://pr-beach-frontend.onrender.com",
+      "sources": {
+        "nws": {
+          "lastAttemptAt": "2026-11-29T03:09:28.996Z",
+          "lastAttemptSucceeded": true,
+          "lastSuccessAt": "2026-11-29T03:09:28.996Z",
+          "state": "succeeded",
+          "executionFreshness": "current",
+          "lastPublishedAt": "2026-11-28T20:10:00.000Z",
+          "publicationFreshness": "current"
+        },
+        "drna": {
+          "lastAttemptAt": "2026-11-29T03:09:28.999Z",
+          "lastAttemptSucceeded": false,
+          "lastSuccessAt": "2026-11-06T03:42:34.708Z",
+          "state": "stale",
+          "executionFreshness": "current",
+          "lastPublishedAt": null,
+          "publicationFreshness": "unknown"
+        }
+      }
+    },
+    "/auth/me": {
+      "status": 404,
+      "cors": "https://pr-beach-frontend.onrender.com"
+    },
+    "/beaches": {
+      "status": 200,
+      "cors": "https://pr-beach-frontend.onrender.com",
+      "beachCount": 35
+    },
+    "water-quality": {
+      "beachId": "5",
+      "status": 200,
+      "availability": "stale",
+      "conditionStatus": "unknown",
+      "source": "DRNA"
+    },
+    "ocean-risk": {
+      "beachId": "5",
+      "status": 200,
+      "availability": "available",
+      "conditionStatus": "moderate",
+      "source": "NWS"
+    },
+    "alerts": {
+      "beachId": "5",
+      "status": 200,
+      "availability": "available",
+      "conditionStatus": "no-active-alerts",
+      "source": "NWS"
+    },
+    "weather": {
+      "beachId": "5",
+      "status": 404
+    }
+  },
+  "authSettings": {
+    "localFrontendConfigured": true,
+    "localProjectAndKeyMatchBackend": true,
+    "smtpConfiguration": "Not accessible through public Auth settings; dashboard verification required",
+    "deploymentConfiguration": "Not verified",
+    "providerStatus": 200,
+    "emailEnabled": true,
+    "signupDisabled": false,
+    "emailConfirmationRequired": true
+  }
+}
