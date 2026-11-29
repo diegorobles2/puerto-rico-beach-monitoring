@@ -90,8 +90,9 @@ replace the selected beach's weather. A failed HTTP refresh preserves client
 history with a warning. If a restarted backend returns no history, the client
 also retains its own same-beach forecast as historical. Forecast expiry and age
 deadlines trigger a card update even while the page is idle. Data is not silently
-presented as current. `Refresh NWS data` reloads cached API responses; it does not
-force an upstream fetch outside the backend cache policy.
+presented as current. Selecting a beach or reloading the page reads API responses;
+the manual refresh button has been removed. These reads do not force an upstream
+fetch outside the backend cache policy.
 
 ## Verification
 

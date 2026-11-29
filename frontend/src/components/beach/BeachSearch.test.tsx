@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { BeachSearch, type BeachSearchProps } from './BeachSearch';
+import { chooseSelect, selectOptions } from '../../test/select';
 
 function renderSearch(props: Partial<BeachSearchProps> = {}) {
   const handlers = {
@@ -42,8 +43,8 @@ describe('BeachSearch', () => {
     const { onMunicipalityChange } = renderSearch();
     const select = screen.getByRole('combobox', { name: 'Municipality' });
 
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['All municipalities', 'Aguada', 'Rincón', 'San Juan']);
-    fireEvent.change(select, { target: { value: 'Aguada' } });
+    expect(selectOptions(select)).toEqual(['All municipalities', 'Aguada', 'Rincón', 'San Juan']);
+    chooseSelect(select, 'Aguada');
     expect(onMunicipalityChange).toHaveBeenCalledWith('Aguada');
   });
 

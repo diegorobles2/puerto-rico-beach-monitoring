@@ -16,7 +16,7 @@ describe('NWS cards', () => {
     render(<OceanRiskCard condition={risk} />);
     expect(screen.getByText('Current rip-current risk: low')).toBeInTheDocument();
     expect(screen.getByRole('link')).toHaveAttribute('href', risk.sourceUrl);
-    expect(screen.getByText(risk.observedAt!)).toBeInTheDocument();
+    expect(screen.getByText('Oct 27, 2026, 10:00 AM UTC')).toHaveAttribute('datetime', risk.observedAt);
   });
   it.each([{ loading: true }, { error: 'Request failed' }])('keeps retained risk historical during %j', props => {
     render(<OceanRiskCard condition={risk} {...props} />);

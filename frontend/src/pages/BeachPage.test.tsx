@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WaterQualityCondition } from '../types';
 import { BeachPage } from './BeachPage';
+import { chooseSelect } from '../test/select';
 
 vi.mock('react-leaflet', () => ({
   MapContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -119,7 +120,7 @@ describe('BeachPage water quality', () => {
   it('loads NWS resources independently and retains the selected beach data after refresh failure', async () => {
     let failed = false;
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      if (url.endsWith('/beaches')) return new Response(JSON.stringify([PICO_DE_PIEDRA]));
+      if (url.endsWith('/beaches')) return new Response(JSON.stringify([PICO_DE_PIEDRA, { ...PICO_DE_PIEDRA, id: 8, name: 'Other beach' }]));
       if (url.endsWith('/water-quality')) return new Response(JSON.stringify(ADVISORY));
       if (failed) return new Response('', { status: 503 });
       if (url.endsWith('/ocean-risk')) return new Response(JSON.stringify({
@@ -135,7 +136,9 @@ describe('BeachPage water quality', () => {
     await screen.findByText('Current rip-current risk: high');
     await screen.findByText(/No active alerts reported/);
     failed = true;
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh NWS data' }));
+    chooseSelect(screen.getByRole('combobox', { name: 'Select beach' }), '8');
+    await screen.findByText(/Unable to load ocean risk/);
+    chooseSelect(screen.getByRole('combobox', { name: 'Select beach' }), '7');
     expect(screen.getByText('Last-known risk: high (historical)')).toBeInTheDocument();
     await screen.findByText(/Unable to load ocean risk/);
     await screen.findByText(/Unable to load alerts/);
@@ -155,7 +158,7 @@ describe('BeachPage water quality', () => {
     }));
     render(<BeachPage />);
     await screen.findByText('Current rip-current risk: high');
-    fireEvent.change(screen.getByRole('combobox', { name: 'Select beach' }), { target: { value: '8' } });
+    chooseSelect(screen.getByRole('combobox', { name: 'Select beach' }), '8');
     expect(screen.queryByText('First beach forecast')).not.toBeInTheDocument();
     expect(screen.getByText('Loading ocean risk...')).toBeInTheDocument();
   });

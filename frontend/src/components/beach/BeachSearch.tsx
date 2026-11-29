@@ -1,4 +1,8 @@
 import type { GeolocationStatus } from '../../hooks/useGeolocation';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { LocateFixed, MapPin, Search } from 'lucide-react';
 
 const LOCATION_MESSAGES: Partial<Record<GeolocationStatus, string>> = {
   locating: 'Finding your location...',
@@ -38,67 +42,77 @@ export function BeachSearch({
   const locationMessage = LOCATION_MESSAGES[locationStatus];
 
   return (
-    <section aria-label="Find a beach" className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-slate-700">
-          Search beaches
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Beach or municipality"
-            className="mt-2 block min-h-11 w-full rounded-md border border-slate-500 px-3 py-2 text-base text-slate-900 sm:text-sm"
-          />
-        </label>
-        <label className="block text-sm font-medium text-slate-700">
-          Municipality
-          <select
-            value={municipality}
-            onChange={(event) => onMunicipalityChange(event.target.value)}
-            className="mt-2 block min-h-11 w-full rounded-md border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 sm:text-sm"
-          >
-            <option value="">All municipalities</option>
-            {municipalities.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+    <section aria-label="Find a beach" className="beach-search">
+      <div className="search-query">
+        <label htmlFor="beach-query" className="sr-only">Search beaches</label>
+        <Search aria-hidden="true" size={18} strokeWidth={1.7} />
+        <Input
+          id="beach-query"
+          type="search"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder="Search beaches or towns"
+          className="search-query-input"
+        />
       </div>
-
-      <div className="flex flex-wrap items-center gap-3 text-sm">
+      <div className="search-filters">
+        <div className="municipality-filter">
+          <label htmlFor="municipality-filter" className="sr-only">Municipality</label>
+          <Select value={municipality || 'all'} onValueChange={value => onMunicipalityChange(value === 'all' ? '' : value)}>
+            <SelectTrigger id="municipality-filter" data-value={municipality} className="municipality-trigger">
+              <MapPin aria-hidden="true" size={15} strokeWidth={1.7} />
+              <SelectValue>{municipality || 'Municipality'}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all" data-value="">All municipalities</SelectItem>
+              {municipalities.map((name) => (
+                <SelectItem key={name} value={name} data-value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         {onRequestLocation ? (
           locationStatus === 'success' && onClearLocation ? (
-            <button type="button" onClick={onClearLocation} className="min-h-11 rounded border border-slate-500 px-3 py-2">
-              Stop using my location
-            </button>
+            <Button type="button" onClick={onClearLocation} variant="ghost" size="sm" className="nearby-button">
+              <LocateFixed aria-hidden="true" />
+              <span className="sr-only">Stop using my location</span>
+            </Button>
           ) : (
-            <button
+            <Button
               type="button"
               onClick={onRequestLocation}
               disabled={locationStatus === 'locating'}
-              className="min-h-11 rounded border border-slate-500 px-3 py-2 disabled:cursor-wait disabled:text-slate-600"
+              aria-label="Sort by nearest to me"
+              title="Sort by nearest to me"
+              variant="ghost"
+              size="sm"
+              className="nearby-button"
             >
-              Sort by nearest to me
-            </button>
+              <LocateFixed aria-hidden="true" />
+            </Button>
           )
         ) : null}
+      </div>
+      <div className="search-meta">
+        <p aria-live="polite" className="result-count">
+          {filtered ? `${resultCount} of ${totalCount} beaches` : `${totalCount} beaches`}
+        </p>
         {filtered ? (
-          <button
+          <Button
             type="button"
             onClick={() => {
               onQueryChange('');
               onMunicipalityChange('');
             }}
-            className="min-h-11 rounded border border-slate-500 px-3 py-2"
+            variant="link"
+            size="sm"
+            className="clear-filters"
           >
             Clear filters
-          </button>
+          </Button>
         ) : null}
-        <p aria-live="polite" className="text-slate-700">
-          {filtered ? `${resultCount} of ${totalCount} beaches` : `${totalCount} beaches`}
-        </p>
       </div>
 
       {locationMessage ? (

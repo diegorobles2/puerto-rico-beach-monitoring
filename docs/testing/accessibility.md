@@ -10,7 +10,7 @@ An automated axe pass is not a WCAG conformance claim. axe detects a subset of W
 | ---- |       ---       |
 | axe (WCAG 2.0/2.1/2.2 A and AA tags) | Default page; loading, error, and stale condition states; active alerts with an open map popup; empty search results; denied geolocation; 375px viewport. The suite fails on any violation in these scopes, not only critical ones. |
 | Keyboard selection | The beach list changes with arrow keys and loads that beach's conditions. Map markers are focusable buttons named "Beach, Municipality" (with "(selected)" on the current one); Enter or Space selects them exactly like a click and opens the same popup. |
-| Keyboard tasks | Skip link jumps past the map markers to the conditions; DRNA and NWS source links open from the keyboard; "Refresh NWS data" works with Enter and keeps focus. |
+| Keyboard tasks | Skip link jumps past the map markers to the conditions; DRNA and NWS source links open from the keyboard; custom dropdowns support arrow-key selection and Escape restores focus without changing the selected beach. |
 | Focus visibility | Every tab stop on the page, including Leaflet controls and markers, shows an outline of at least 2px. |
 | Small screens | At 320px and 375px: no horizontal page overflow (with long alert text shown), every control is at least 24×24px, and no control is covered by another element. |
 

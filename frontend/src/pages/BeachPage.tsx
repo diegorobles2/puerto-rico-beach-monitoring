@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { MapPin } from 'lucide-react';
 import { BeachDetails } from '../components/beach/BeachDetails';
 import { BeachSearch } from '../components/beach/BeachSearch';
 import { useGeolocation } from '../hooks/useGeolocation';
@@ -11,6 +12,7 @@ import { WaterQualityCard } from '../components/status/WaterQualityCard';
 import { WeatherCard } from '../components/status/WeatherCard';
 import { getAlerts, getOceanRisk, getBeachConditions, getBeaches, getWeather } from '../services/beachApi';
 import type { AlertsResponse, OceanRiskResponse, Beach, WaterQualityCondition, WeatherResponse } from '../types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 
 interface Resource<T> { data?: T; loading: boolean; error?: string }
 
@@ -24,7 +26,6 @@ export function BeachPage() {
   const [risks, setRisks] = useState<Record<string, Resource<OceanRiskResponse>>>({});
   const [alerts, setAlerts] = useState<Record<string, Resource<AlertsResponse>>>({});
   const [weather, setWeather] = useState<Record<string, Resource<WeatherResponse>>>({});
-  const [refresh, setRefresh] = useState(0);
   const [query, setQuery] = useState('');
   const [municipality, setMunicipality] = useState('');
   const geolocation = useGeolocation();
@@ -72,7 +73,7 @@ export function BeachPage() {
       if (!controller.signal.aborted) setAlerts(previous => ({ ...previous, [id]: { ...previous[id], loading: false, error: 'Unable to load alerts' } }));
     });
     return () => controller.abort();
-  }, [selectedBeachId, refresh]);
+  }, [selectedBeachId]);
 
   useEffect(() => {
     async function loadBeaches() {
@@ -127,12 +128,16 @@ export function BeachPage() {
   }, [beaches, selectedBeachId]);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">Puerto Rico Beach Monitoring</h1>
-        <h2 className="text-xl font-semibold text-slate-800">{beach?.name ?? 'Beach details'}</h2>
+    <main className="beach-page">
+      <header className="page-heading">
+        <div>
+          <h1>Puerto Rico Beach Monitoring</h1>
+          <p>Find your beach. Check the conditions and their sources.</p>
+        </div>
       </header>
 
+      <div className="explore-layout">
+      <div className="discovery-panel">
       {beaches.length > 0 ? (
         <BeachSearch
           query={query}
@@ -155,22 +160,27 @@ export function BeachPage() {
       ) : null}
 
       {results.length > 0 ? (
-        <label className="block text-sm font-medium text-slate-700">
-          Select beach
-          <select
+        <div className="beach-selection">
+            <label htmlFor="beach-selector" className="sr-only">Select beach</label>
+          <Select
             value={String(selectedBeachId)}
-            onChange={(event) => setSelectedBeachId(event.target.value)}
-            className="mt-2 block min-h-11 w-full rounded-md border border-slate-500 bg-white px-3 py-2 text-base text-slate-900 sm:text-sm"
+            onValueChange={setSelectedBeachId}
           >
+              <SelectTrigger id="beach-selector" data-value={String(selectedBeachId)} className="beach-picker-trigger">
+                <MapPin aria-hidden="true" size={18} strokeWidth={1.7} />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="beach-picker-menu">
             {results.map(({ beach: item, distanceKm }) => (
-              <option key={String(item.id)} value={String(item.id)}>
+              <SelectItem key={String(item.id)} value={String(item.id)} data-value={String(item.id)}>
                 {item.name}
                 {item.municipality ? ` (${item.municipality})` : ''}
                 {distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}
-              </option>
+              </SelectItem>
             ))}
-          </select>
-        </label>
+            </SelectContent>
+          </Select>
+        </div>
       ) : null}
 
       <BeachMap
@@ -179,16 +189,23 @@ export function BeachPage() {
         onSelect={setSelectedBeachId}
         userLocation={geolocation.location}
       />
+      </div>
 
-      {beach ? <BeachDetails beach={beach} distanceKm={selectedDistanceKm} /> : null}
+      <section className="conditions-panel" aria-label="Selected beach">
+        <header className="selected-beach-heading">
+          <p className="eyebrow">Selected beach</p>
+          <h2>{beach?.name ?? 'Beach details'}</h2>
+          {beach ? <BeachDetails beach={beach} distanceKm={selectedDistanceKm} /> : null}
+        </header>
 
-      <div id="beach-conditions" tabIndex={-1} aria-label="Beach conditions" role="region" className="grid gap-4 md:grid-cols-2">
+      <div id="beach-conditions" tabIndex={-1} aria-label="Beach conditions" role="region" className="conditions-grid">
         <WaterQualityCard condition={condition} loading={loading} error={error} />
         <OceanRiskCard condition={risks[String(selectedBeachId)]?.data} loading={risks[String(selectedBeachId)]?.loading} error={risks[String(selectedBeachId)]?.error} />
         <AlertsCard response={alerts[String(selectedBeachId)]?.data} loading={alerts[String(selectedBeachId)]?.loading} error={alerts[String(selectedBeachId)]?.error} />
         <WeatherCard condition={weather[String(selectedBeachId)]?.data} loading={weather[String(selectedBeachId)]?.loading} error={weather[String(selectedBeachId)]?.error} />
       </div>
-      {selectedBeachId != null && <button type="button" className="min-h-11 rounded border border-slate-500 px-4 py-2" onClick={() => setRefresh(value => value + 1)}>Refresh NWS data</button>}
+      </section>
+      </div>
     </main>
   );
 }

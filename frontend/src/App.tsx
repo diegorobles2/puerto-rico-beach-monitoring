@@ -14,10 +14,18 @@ export default function App() {
     return () => window.removeEventListener('hashchange', navigate);
   }, []);
   return <>
-    <nav aria-label="Main navigation" className="mx-auto flex max-w-5xl gap-4 px-4 sm:px-6">
-      <a href="#beaches" aria-current={!account ? 'page' : undefined} className="inline-flex min-h-11 items-center underline">Beaches</a>
-      <a href="#account" aria-current={account ? 'page' : undefined} className="inline-flex min-h-11 items-center underline">{auth.session ? 'Account' : 'Log in / Register'}</a>
-    </nav>
+    <header className="site-header">
+      <nav aria-label="Main navigation" className="site-navigation">
+        <a href="#beaches" className="brand">
+          <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none"><path d="M3 12c4-5 8 5 13 0s9 5 13 0M3 20c4-5 8 5 13 0s9 5 13 0" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
+          <span>Beach Monitor<span className="brand-location">Puerto Rico</span></span>
+        </a>
+        <div className="navigation-links">
+          <a href="#beaches" aria-current={!account ? 'page' : undefined}>Beaches</a>
+          <a href="#account" aria-current={account ? 'page' : undefined}>{auth.session ? 'Account' : 'Log in / Register'}</a>
+        </div>
+      </nav>
+    </header>
     {account ? <LoginPage session={auth.session} restoring={auth.restoring} sessionError={auth.error} /> : <BeachPage />}
   </>;
 }

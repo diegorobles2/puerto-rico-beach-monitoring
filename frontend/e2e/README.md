@@ -83,17 +83,18 @@ current status plus a separate `lastKnownStatus`.
 
 `failedConditionRequests` is a fresh Set for each test, keyed by e.g.
 `1/ocean-risk`. Adding a key makes only that endpoint return a local HTTP 503;
-removing it restores its normal response. Refresh tests first await a successful
-render, then enable the failure and click the actual Refresh NWS data button.
+removing it restores its normal response. Refetch tests first await a successful
+render, then enable the failure, select another beach and return to the original beach.
 There are no request-order counters, external calls, or shared mutable failure
 state. Assertions await visible results and finished loading states without sleeps.
 
 ### Existing behavior and limits
 
-Refresh NWS data reloads ocean risk and alerts only. Those resources retain their
-last successful response per beach on an HTTP failure. The suite exercises the
+The manual refresh button has been removed. Beach selection and page reload load
+conditions from the API; background source ingestion remains a backend concern.
+Ocean risk and alerts retain their last successful response per beach on an HTTP failure. The suite exercises the
 actual UI error paths; it does not simulate or verify backend cache retention.
-Water quality has no refresh control and clears its condition on a failed load.
+Water quality clears its condition on a failed load.
 Consequently, a water-quality refresh retaining last-known-good data cannot be
 tested through the current UI; no control or retention behavior was added.
 

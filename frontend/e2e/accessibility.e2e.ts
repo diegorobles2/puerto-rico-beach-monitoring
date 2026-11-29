@@ -1,3 +1,4 @@
+import { chooseSelect } from './select';
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, beaches, selectedBeach, staleOceanRisk, staleWaterQuality, waterQuality } from './fixtures';
@@ -45,6 +46,21 @@ test.describe('axe scans', () => {
     await expectNoAxeViolations(page);
   });
 
+  test('open municipality and beach dropdowns', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await loadedPage(page);
+    for (const name of ['Municipality', 'Select beach']) {
+      await page.getByRole('combobox', { name, exact: true }).click();
+      await expect(page.getByRole('listbox')).toBeVisible();
+      await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(page.locator('#root')).toHaveAttribute('inert', '');
+      await expectNoAxeViolations(page);
+      await page.screenshot({ path: test.info().outputPath(`${name === 'Municipality' ? 'municipality' : 'beach'}-dropdown.png`) });
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
+    }
+  });
+
   test('loading state', async ({ page }) => {
     // Hold every condition request so all cards stay in their loading state.
     await page.route('**/api/conditions/**', () => {});
@@ -72,7 +88,7 @@ test.describe('axe scans', () => {
 
   test('active alerts, empty search results, and an open map popup', async ({ page }) => {
     await loadedPage(page);
-    await selection(page).selectOption(String(selectedBeach.id));
+    await chooseSelect(page, selection(page), String(selectedBeach.id));
     await expect(page.getByRole('heading', { name: 'Fixture Beach 02 coastal warning' })).toBeVisible();
     await marker(page, selectedBeach, true).click();
     await expect(page.locator('.leaflet-popup-content')).toBeVisible();
@@ -103,7 +119,11 @@ test.describe('keyboard access', () => {
     await loadedPage(page);
     await tabUntil(page, selection(page));
     await page.keyboard.press('ArrowDown');
-    await expect(selection(page)).toHaveValue(String(selectedBeach.id));
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await expect(page.getByRole('option').and(page.locator('[data-value="1"]'))).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(selection(page)).toHaveAttribute('data-value', String(selectedBeach.id));
     await expect(page.getByRole('heading', { level: 2, name: selectedBeach.name, exact: true })).toBeVisible();
     await expect(risk(page)).toContainText('Current rip-current risk: high');
   });
@@ -116,7 +136,7 @@ test.describe('keyboard access', () => {
     await page.keyboard.press('Tab');
     await expect(marker(page, selectedBeach)).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(selection(page)).toHaveValue(String(selectedBeach.id));
+    await expect(selection(page)).toHaveAttribute('data-value', String(selectedBeach.id));
     await expect(marker(page, selectedBeach, true)).toBeFocused();
     await expect(page.locator('.leaflet-popup-content')).toHaveText(`${selectedBeach.name}, ${selectedBeach.municipality}`);
     await expect(risk(page)).toContainText('Current rip-current risk: high');
@@ -124,7 +144,7 @@ test.describe('keyboard access', () => {
     await page.keyboard.press('Shift+Tab');
     await expect(marker(page, beaches[0])).toBeFocused();
     await page.keyboard.press(' ');
-    await expect(selection(page)).toHaveValue(String(beaches[0].id));
+    await expect(selection(page)).toHaveAttribute('data-value', String(beaches[0].id));
     await expect(risk(page)).toContainText('Current rip-current risk: low');
   });
 
@@ -155,15 +175,16 @@ test.describe('keyboard access', () => {
     await expect(nwsLinks.first()).toBeFocused();
   });
 
-  test('refresh can be triggered from the keyboard', async ({ page }) => {
+  test('Escape closes the beach dropdown and restores focus without changing selection', async ({ page }) => {
     await loadedPage(page);
-    const refresh = page.getByRole('button', { name: 'Refresh NWS data' });
-    await tabUntil(page, refresh);
-    const request = page.waitForRequest((r) => r.url().endsWith('/api/conditions/1/ocean-risk'));
+    await tabUntil(page, selection(page));
     await page.keyboard.press('Enter');
-    await request;
-    await expect(risk(page)).toHaveAttribute('aria-busy', 'false');
-    await expect(refresh).toBeFocused();
+    await expect(page.getByRole('listbox')).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(selection(page)).toBeFocused();
+    await expect(selection(page)).toHaveAttribute('data-value', '1');
   });
 
   test('every tab stop shows a visible focus indicator', async ({ page }) => {
@@ -184,9 +205,9 @@ test.describe('keyboard access', () => {
       seen.push(focus.name);
       expect(focus.outline, `focus indicator on ${focus.name}`).toBe(true);
     }
-    // Sanity check that the walk covered the controls, the markers, and the refresh button.
+    // Sanity check that the walk covered the controls, markers and source links.
     expect(seen.length).toBeGreaterThan(beaches.length);
-    expect(seen.some((name) => name.includes('Refresh NWS data'))).toBe(true);
+    expect(seen.some((name) => name.includes('Read report'))).toBe(true);
   });
 });
 
@@ -197,7 +218,7 @@ test.describe('small-screen layout', () => {
 
       test('no horizontal overflow, with long alert content shown', async ({ page }) => {
         await loadedPage(page);
-        await selection(page).selectOption(String(selectedBeach.id));
+        await chooseSelect(page, selection(page), String(selectedBeach.id));
         await expect(page.getByRole('heading', { name: 'Fixture Beach 02 coastal warning' })).toBeVisible();
         const { scrollWidth, clientWidth } = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,

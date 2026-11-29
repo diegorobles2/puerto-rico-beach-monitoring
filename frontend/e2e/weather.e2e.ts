@@ -1,3 +1,4 @@
+import { chooseSelect, reselectBeach } from './select';
 import { test, expect, weather } from './fixtures';
 
 test('weather uses its own card and follows the selected beach', async ({ page }) => {
@@ -6,7 +7,7 @@ test('weather uses its own card and follows the selected beach', async ({ page }
   await expect(card).toContainText('80°F');
   await expect(card).toContainText('not live observations');
   await expect(card.getByRole('link', { name: 'Read NWS source' })).toHaveAttribute('href', weather.sourceUrl!);
-  await page.getByRole('combobox', { name: 'Select beach' }).selectOption('2');
+  await chooseSelect(page, page.getByRole('combobox', { name: 'Select beach' }), '2');
   await expect(card).toContainText('88°F');
   await expect(card).not.toContainText('80°F');
   await expect(page.getByRole('article', { name: 'Ocean risk', exact: true })).toContainText('Current rip-current risk: high');
@@ -17,13 +18,13 @@ test('weather refresh failure retains historical values and can recover independ
   const card = page.getByRole('article', { name: 'Weather', exact: true });
   await expect(card).toContainText('80°F');
   failedConditionRequests.add('1/weather');
-  await page.getByRole('button', { name: 'Refresh NWS data' }).click();
+  await reselectBeach(page, 1);
   await expect(card).toContainText('Unable to load weather forecast');
   await expect(card).toContainText('Last-known forecast (historical)');
   await expect(card).toContainText('80°F');
   await expect(page.getByRole('article', { name: 'Ocean risk', exact: true })).toContainText('Current rip-current risk: low');
   failedConditionRequests.delete('1/weather');
-  await page.getByRole('button', { name: 'Refresh NWS data' }).click();
+  await reselectBeach(page, 1);
   await expect(card).not.toContainText('Stale data:');
   await expect(card).not.toContainText('Unable to load weather forecast');
 });
@@ -48,7 +49,7 @@ test.describe('stale weather', () => {
     const card = page.getByRole('article', { name: 'Weather', exact: true });
     await expect(card).toContainText('Last-known forecast (historical)');
     await expect(card).toContainText('80°F');
-    await page.getByRole('combobox', { name: 'Select beach' }).selectOption('2');
+    await chooseSelect(page, page.getByRole('combobox', { name: 'Select beach' }), '2');
     await expect(card).toContainText('88°F');
     await expect(card).not.toContainText('Stale data:');
   });
