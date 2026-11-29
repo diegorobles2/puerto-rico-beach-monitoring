@@ -1,0 +1,28 @@
+﻿node.exe : PASS src/verification/verify-source-api-fidelity.spec.ts (8.576 s)
+At line:16 char:2
++  & $taskNode @taskArgs 2>&1 | Out-File -Encoding utf8 "$taskEvidence/ ...
++  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS src/verifi...ec.ts (8.576 s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  source-to-API fidelity verification
+    √ detects an incorrect production date converter using independent expected dates (544 ms)
+    √ compares more than 100 source, normalized, and API fields across DRNA and NWS (78 ms)
+    √ reports a deliberately corrupted field and fails when agreement falls below the threshold (116 ms)
+    √ produces identical reports on repeated runs against the same captured fixtures (168 ms)
+    √ keeps the manifest versioned and all cases linked to captured evidence (1 ms)
+    √ uses replay time for both sources while preserving historical DRNA status (39 ms)
+    √ does not round a below-threshold result into a passing result (95 ms)
+    source mutation and fixture boundaries
+      √ detects corruption in raw NWS source through normalization and the HTTP API (96 ms)
+      √ rejects escaping fixture path ../outside.txt (38 ms)
+      √ rejects escaping fixture path C:\Capstone\outside.txt (40 ms)
+      √ rejects invalid replay clocks instead of silently passing (75 ms)
+      √ rejects missing independent API dates instead of deriving them from production code (55 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        9.41 s, estimated 67 s
+Ran all test suites matching /src\\verification\\verify-source-api-fidelity.spec.ts/i.
+Test results written to: ..\project-site\public\evidence\fidelity\2026-11-29\regression-tests.json

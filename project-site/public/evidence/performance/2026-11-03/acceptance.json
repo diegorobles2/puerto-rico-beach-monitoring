@@ -1,0 +1,387 @@
+{
+  "target": "http://localhost:3041",
+  "environment": "local",
+  "vus": 50,
+  "duration": "10m0s",
+  "generatedAt": "2026-11-04T00:08:42.846Z",
+  "metrics": {
+    "http_req_duration{endpoint:beaches}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 72.37559071376792,
+        "min": 1.0851,
+        "max": 2124.8181,
+        "p(95)": 208.0389799999998
+      },
+      "thresholds": {
+        "p(95)<=1000": {
+          "ok": true
+        }
+      }
+    },
+    "invalid_responses": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 71672
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 71676,
+        "rate": 119.04493036658994
+      }
+    },
+    "http_req_failed{endpoint:ocean-risk}": {
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 17919
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_duration{expected_response:true}": {
+      "values": {
+        "max": 3658.6054,
+        "p(95)": 515.3126,
+        "avg": 168.00635659774508,
+        "min": 0.6241
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.1007922052011831,
+        "min": 0,
+        "max": 219.3225,
+        "p(95)": 0.6409
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 50,
+        "min": 50,
+        "max": 50
+      }
+    },
+    "http_req_failed{endpoint:alerts}": {
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 17919
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_duration{endpoint:ocean-risk}": {
+      "values": {
+        "avg": 207.91070415201872,
+        "min": 2.5406,
+        "max": 3248.525,
+        "p(95)": 612.78514
+      },
+      "thresholds": {
+        "p(95)<=1000": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "passes": 0,
+        "fails": 71676,
+        "rate": 0
+      }
+    },
+    "http_req_failed{endpoint:water-quality}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 17919
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 0,
+        "avg": 0.03185236899380551,
+        "min": 0,
+        "max": 64.8319
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 113939831,
+        "rate": 189239.90244120802
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 71672,
+        "fails": 0
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "p(95)": 2853.5065999999997,
+        "avg": 1678.0363442404248,
+        "min": 1028.3425,
+        "max": 6377.7241
+      }
+    },
+    "http_req_duration{endpoint:water-quality}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 2682.2886,
+        "p(95)": 411.18945999999966,
+        "avg": 141.94407859813643,
+        "min": 0.6241
+      },
+      "thresholds": {
+        "p(95)<=1000": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 167.45756737122593,
+        "min": 0.6241,
+        "max": 3658.6054,
+        "p(95)": 514.258375
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 17918,
+        "rate": 29.759571715895955
+      }
+    },
+    "http_req_connecting": {
+      "values": {
+        "p(95)": 0,
+        "avg": 0.0024011719403984597,
+        "min": 0,
+        "max": 9.8425
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "avg": 0,
+        "min": 0,
+        "max": 0,
+        "p(95)": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 6401139,
+        "rate": 10631.496547266353
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "contains": "default",
+      "values": {
+        "value": 22,
+        "min": 22,
+        "max": 50
+      }
+    },
+    "http_req_duration": {
+      "contains": "time",
+      "values": {
+        "min": 0.6241,
+        "max": 3658.6054,
+        "p(95)": 515.3126,
+        "avg": 168.00635659774508
+      },
+      "type": "trend"
+    },
+    "http_req_failed{endpoint:beaches}": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 17919
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_receiving": {
+      "contains": "time",
+      "values": {
+        "avg": 0.4479970213181535,
+        "min": 0,
+        "max": 326.1002,
+        "p(95)": 1.06845
+      },
+      "type": "trend"
+    },
+    "http_req_duration{endpoint:alerts}": {
+      "thresholds": {
+        "p(95)<=1000": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 249.79505292705971,
+        "min": 7.4824,
+        "max": 3658.6054,
+        "p(95)": 696.1493299999996
+      }
+    }
+  },
+  "setup_data": {
+    "ids": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35"
+    ]
+  },
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+        {
+          "name": "beaches returns normalized data",
+          "path": "::beaches returns normalized data",
+          "id": "6bcec324892d8f880111e3262c99eb6c",
+          "passes": 17918,
+          "fails": 0
+        },
+        {
+          "passes": 17918,
+          "fails": 0,
+          "name": "water-quality returns normalized data",
+          "path": "::water-quality returns normalized data",
+          "id": "a88cba5ecc5fc8e86a60dce47dc36b53"
+        },
+        {
+          "fails": 0,
+          "name": "ocean-risk returns normalized data",
+          "path": "::ocean-risk returns normalized data",
+          "id": "8df5525f545734d62fba824aaf39518e",
+          "passes": 17918
+        },
+        {
+          "name": "alerts returns normalized data",
+          "path": "::alerts returns normalized data",
+          "id": "3f2b09419867ce0d8fd090ebee443653",
+          "passes": 17918,
+          "fails": 0
+        }
+      ]
+  },
+  "options": {
+    "noColor": true,
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "max",
+      "p(95)"
+    ],
+    "summaryTimeUnit": ""
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 602091.9982
+  }
+}
