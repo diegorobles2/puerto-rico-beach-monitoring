@@ -1,3 +1,4 @@
+import { expandCardDetails } from './card-details';
 import { chooseSelect, getSelectOptions } from './select';
 import { test, expect, beaches, waterQuality, oceanRisk, selectedBeach,
   selectedWaterQuality, selectedOceanRisk, selectedAlerts } from './fixtures';
@@ -64,11 +65,14 @@ test('O1 granted geolocation sorts by deterministic distance and can be cleared'
   expect(nearestOption.value).toBe(String(nearest.id));
   expect(nearestOption.text).toContain('0 m');
   await expect(markers(page)).toHaveCount(36); // 35 beaches plus the user's location.
+  await expect(page.locator('.user-location-photo')).toBeVisible();
+  await expect(page.locator('.user-location-photo img')).toHaveCount(0); // Guest icon fallback.
   await chooseSelect(page, selection(page), String(nearest.id));
   await expect(page.getByText('Distance from you:', { exact: true })).toBeVisible();
   await expect(page.getByRole('definition').filter({ hasText: /^0 m$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Stop using my location', exact: true }).click();
   await expect(markers(page)).toHaveCount(35);
+  await expect(page.locator('.user-location-photo')).toHaveCount(0);
   expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(beaches));
   await expect(page.getByText('Distance from you:', { exact: true })).toHaveCount(0);
 });
@@ -116,6 +120,7 @@ test('O1 DRNA and NWS source links stay associated with their categories', async
     { card: alerts(page), name: 'Read NWS source', href: selectedAlerts.alerts![0].sourceUrl! },
   ];
   for (const { card, name, href } of links) {
+    await expandCardDetails(card);
     const link = card.getByRole('link', { name, exact: true });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', href);

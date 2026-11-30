@@ -1,5 +1,6 @@
 import { test, expect, NOW } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
+import { waitForOverlayAnimations } from './accessibility';
 
 const user = {
   id: 'e9dbf6b6-b134-40ce-a0c1-f0b10837fcde', email: 'fixture@example.test',
@@ -55,6 +56,28 @@ test('real Auth client logs in, restores after reload, and logs out without bloc
   await page.getByLabel('Password', { exact: true }).fill('fixture password');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page.getByText(`Signed in as ${user.email}.`)).toBeVisible();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.getByRole('link', { name: 'Back to beaches', exact: true }).click();
+    const profile = page.getByRole('button', { name: 'Open account menu', exact: true });
+    await expect(page.getByRole('link', { name: 'Account', exact: true })).toHaveCount(0);
+    await profile.focus();
+    await page.keyboard.press('Enter');
+    const settings = page.getByRole('menuitem', { name: 'Account settings', exact: true });
+    await expect(settings).toHaveAttribute('href', '#account');
+    await expect(page.getByRole('menu')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await waitForOverlayAnimations(page);
+    const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).disableRules(['target-size']).analyze();
+    const targets = await new AxeBuilder({ page }).withRules(['target-size']).exclude('.beach-marker').analyze();
+    expect([...scan.violations, ...targets.violations].map(item => item.id)).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath(`profile-${width}.png`) });
+    await page.keyboard.press('Escape');
+    await expect(profile).toBeFocused();
+    await profile.click();
+    await settings.click();
+    await expect(page.getByRole('heading', { name: 'Your account', exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
   await page.reload();
   await expect(page.getByText(`Signed in as ${user.email}.`)).toBeVisible();
   await page.getByRole('button', { name: 'Log out' }).click();

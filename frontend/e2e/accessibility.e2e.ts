@@ -1,4 +1,5 @@
 import { chooseSelect } from './select';
+import { waitForOverlayAnimations } from './accessibility';
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { test, expect, beaches, selectedBeach, staleOceanRisk, staleWaterQuality, waterQuality } from './fixtures';
@@ -8,10 +9,7 @@ import { test, expect, beaches, selectedBeach, staleOceanRisk, staleWaterQuality
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectNoAxeViolations(page: Page) {
-  // Let Leaflet's popup fades settle so contrast is measured at full opacity. Re-check the live
-  // DOM each time: a popup whose marker was filtered out fades away and is removed.
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('.leaflet-popup')].every((popup) => getComputedStyle(popup).opacity === '1'));
+  await waitForOverlayAnimations(page);
   const all = await new AxeBuilder({ page }).withTags(WCAG_TAGS).disableRules(['target-size']).analyze();
   // WCAG 2.5.8 "Equivalent" exception: nearby beach markers can overlap at island zoom, and the
   // same selection is offered by the 44px "Select beach" control. All other targets are checked.
@@ -52,7 +50,8 @@ test.describe('axe scans', () => {
     for (const name of ['Municipality', 'Select beach']) {
       await page.getByRole('combobox', { name, exact: true }).click();
       await expect(page.getByRole('listbox')).toBeVisible();
-      await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      const surface = name === 'Select beach' ? page.locator('.beach-picker-popover') : page.getByRole('listbox');
+      await expect(surface).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(page.locator('#root')).toHaveAttribute('inert', '');
       await expectNoAxeViolations(page);
       await page.screenshot({ path: test.info().outputPath(`${name === 'Municipality' ? 'municipality' : 'beach'}-dropdown.png`) });
@@ -120,9 +119,10 @@ test.describe('keyboard access', () => {
     await tabUntil(page, selection(page));
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('listbox')).toBeVisible();
-    await expect(page.getByRole('option').and(page.locator('[data-value="1"]'))).toBeFocused();
+    const search = page.getByRole('combobox', { name: 'Search beaches in list' });
+    await expect(search).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toBeFocused();
+    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
     await expect(selection(page)).toHaveAttribute('data-value', String(selectedBeach.id));
     await expect(page.getByRole('heading', { level: 2, name: selectedBeach.name, exact: true })).toBeVisible();
@@ -157,7 +157,7 @@ test.describe('keyboard access', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Beach conditions' })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'Read report' })).toBeFocused();
+    await expect(page.locator('.condition-card summary').first()).toBeFocused();
   });
 
   test('source links can be followed from the keyboard', async ({ page, context }) => {
@@ -165,11 +165,15 @@ test.describe('keyboard access', () => {
     await context.route(waterQuality.sourceUrl!, (route) => route.fulfill({ contentType: 'text/html', body: '<title>DRNA report</title>' }));
     await loadedPage(page);
     const link = page.getByRole('link', { name: 'Read report' });
+    await tabUntil(page, page.locator('.condition-card summary').first());
+    await page.keyboard.press('Enter');
     await tabUntil(page, link);
     const [popup] = await Promise.all([context.waitForEvent('page'), page.keyboard.press('Enter')]);
     await expect(popup).toHaveURL(waterQuality.sourceUrl!);
     await popup.close();
 
+    await tabUntil(page, risk(page).locator('summary'));
+    await page.keyboard.press('Enter');
     const nwsLinks = page.getByRole('link', { name: 'Read NWS source' });
     await expect(nwsLinks.first()).toHaveAttribute('href', /^https:\/\/api\.weather\.gov\//);
     await tabUntil(page, nwsLinks.first());
@@ -206,9 +210,9 @@ test.describe('keyboard access', () => {
       seen.push(focus.name);
       expect(focus.outline, `focus indicator on ${focus.name}`).toBe(true);
     }
-    // Sanity check that the walk covered the controls, markers and source links.
+    // Collapsed details stay out of the tab order; their disclosure controls remain reachable.
     expect(seen.length).toBeGreaterThan(beaches.length);
-    expect(seen.some((name) => name.includes('Read report'))).toBe(true);
+    expect(seen.some((name) => name.includes('View details'))).toBe(true);
   });
 });
 

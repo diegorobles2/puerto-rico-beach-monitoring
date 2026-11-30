@@ -36,8 +36,13 @@ export interface BeachAlert {
   zones: string[];
   source: SourceMetadata;
 }
-export interface CommunityReport { id: string; beachId: string; summary: string; createdAt: string; }
+export interface CommunityReport {
+  id: string; beachId: string; category: 'conditions' | 'crowds' | 'cleanliness' | 'parking' | 'access';
+  message: string; createdAt: string;
+  author: { userId: string; username: string; avatarUrl: string | null };
+}
 export interface WeatherForecast {
+  isDaytime?: boolean;
   name: string;
   validFrom: string;
   validTo: string;

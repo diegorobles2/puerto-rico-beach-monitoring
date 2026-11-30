@@ -3,10 +3,15 @@ import { LoginPage } from './pages/LoginPage';
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { observeSession } from './services/authApi';
+import { AccountMenu } from './components/common/AccountMenu';
+import { useProfile } from './hooks/useProfile';
+import { ProfileSettings } from './components/common/ProfileSettings';
 
 export default function App() {
   const [account, setAccount] = useState(window.location.hash === '#account');
   const [auth, setAuth] = useState<{ session: Session | null; restoring: boolean; error?: string }>({ session: null, restoring: true });
+  const profile = useProfile(auth.session?.user.id);
+  const [selectedBeach, setSelectedBeach] = useState<string | null>(null);
   useEffect(() => observeSession((session, error) => setAuth({ session, restoring: false, error })), []);
   useEffect(() => {
     const navigate = () => setAccount(window.location.hash === '#account');
@@ -22,11 +27,13 @@ export default function App() {
         </a>
         <div className="navigation-links">
           <a href="#beaches" aria-current={!account ? 'page' : undefined}>Beaches</a>
-          <a href="#account" aria-current={account ? 'page' : undefined}>{auth.session ? 'Account' : 'Log in / Register'}</a>
+          {auth.session ? <AccountMenu active={account} username={profile.profile?.username} photoUrl={profile.photoUrl} /> : <a href="#account" aria-current={account ? 'page' : undefined}>Log in / Register</a>}
         </div>
       </nav>
     </header>
-    {account ? <LoginPage session={auth.session} restoring={auth.restoring} sessionError={auth.error} /> : <BeachPage />}
+    {account ? <LoginPage session={auth.session} restoring={auth.restoring} sessionError={auth.error}>
+      {auth.session && <ProfileSettings key={auth.session.user.id} userId={auth.session.user.id} state={profile} />}
+    </LoginPage> : <BeachPage signedIn={!!auth.session} username={profile.profile?.username} photoUrl={profile.photoUrl} initialBeachId={selectedBeach} onBeachSelect={setSelectedBeach} />}
   </>;
 }
 

@@ -1,6 +1,11 @@
+import { Droplets } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import type { WaterQualityCondition, WaterQualityStatus } from '../../types';
 import { formatTimestamp } from '../../utils/formatTimestamp';
 import { Badge } from '../ui/badge';
+import { ConditionDetails } from './ConditionDetails';
+import { ConditionLoading } from './ConditionLoading';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const statusLabels: Record<WaterQualityStatus, string> = {
   suitable: 'Suitable',
@@ -19,31 +24,36 @@ export function WaterQualityCard({
 }) {
   if (loading) {
     return (
-      <article className="condition-card">
-        <h2 className="text-lg font-semibold text-slate-900">Water quality</h2>
+      <Card asChild className="condition-card"><article>
+        <CardHeader className="p-0"><CardTitle asChild><h2><Droplets aria-hidden="true" />Water quality</h2></CardTitle></CardHeader><CardContent className="p-0">
         <p role="status" className="mt-3 text-sm font-medium text-sky-800">Loading water-quality status…</p>
         <p className="mt-1 text-sm text-slate-600">Checking the latest normalized source data.</p>
-      </article>
+        <ConditionLoading />
+      </CardContent></article></Card>
     );
   }
 
   if (error) {
     return (
-      <article className="condition-card">
-        <h2 className="text-lg font-semibold text-slate-900">Water quality</h2>
-        <p role="status" className="mt-3 text-sm font-semibold text-red-700">Water quality unavailable</p>
-        <p className="mt-1 text-sm text-red-700">{error}</p>
-      </article>
+      <Card asChild className="condition-card"><article>
+        <CardHeader className="p-0"><CardTitle asChild><h2><Droplets aria-hidden="true" />Water quality</h2></CardTitle></CardHeader><CardContent className="p-0">
+        <Alert variant="destructive" role="status" className="mt-3">
+          <AlertTitle>Water quality unavailable</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      </CardContent></article></Card>
     );
   }
 
   if (!condition || condition.availability === 'unavailable') {
     return (
-      <article className="condition-card">
-        <h2 className="text-lg font-semibold text-slate-900">Water quality</h2>
-        <p role="status" className="mt-3 text-sm font-semibold text-amber-800">Water quality unavailable</p>
-        <p className="mt-1 text-sm text-amber-800">No recent water-quality data available.</p>
-      </article>
+      <Card asChild className="condition-card"><article>
+        <CardHeader className="p-0"><CardTitle asChild><h2><Droplets aria-hidden="true" />Water quality</h2></CardTitle></CardHeader><CardContent className="p-0">
+        <Alert variant="warning" role="status" className="mt-3">
+          <AlertTitle>Water quality unavailable</AlertTitle>
+          <AlertDescription>No recent water-quality data available.</AlertDescription>
+        </Alert>
+      </CardContent></article></Card>
     );
   }
 
@@ -59,9 +69,10 @@ export function WaterQualityCard({
   const sourceName = condition.source || 'Unknown source';
 
   return (
-    <article className="condition-card">
-      <div className="condition-heading">
-        <h2 className="text-lg font-semibold text-slate-900">Water quality</h2>
+    <Card asChild className="condition-card"><article>
+      <div className="condition-overview"><div className="condition-overview-content">
+      <CardHeader className="condition-heading flex-row p-0">
+        <CardTitle asChild><h2><Droplets aria-hidden="true" />Water quality</h2></CardTitle>
         <Badge
           variant="outline"
           className="status-badge"
@@ -70,7 +81,7 @@ export function WaterQualityCard({
         >
           {statusLabels[status]}
         </Badge>
-      </div>
+      </CardHeader><CardContent className="p-0">
 
       <p className="mt-3 text-sm font-medium text-slate-700">
         {isStale ? 'Current water quality is unknown. Retained measurements are historical.'
@@ -82,10 +93,10 @@ export function WaterQualityCard({
       </p>
 
       {isStale ? (
-        <p className="condition-warning" role="status">
+        <Alert variant="warning" className="mt-3" role="status"><AlertDescription>
           Stale data: this reading is older than 48 hours or its date cannot establish freshness.
           {' '}Last-known sample status: {statusLabels[historicalStatus]} (historical).
-        </p>
+        </AlertDescription></Alert>
       ) : null}
 
       <dl className="measurement-grid">
@@ -97,6 +108,15 @@ export function WaterQualityCard({
               : `${condition.enterococcusQualifier === 'less-than' ? '<' : condition.enterococcusQualifier === 'greater-than' ? '>' : ''}${condition.enterococcusValue.toLocaleString()} colonies/100 mL`}
           </dd>
         </div>
+        <div>
+          <dt>Observed</dt>
+          <dd>{condition.observedAt ? <time dateTime={condition.observedAt}>{formatTimestamp(condition.observedAt)}</time> : formatTimestamp(null)}</dd>
+        </div>
+      </dl>
+
+      </CardContent></div></div>
+      <ConditionDetails>
+      <dl className="measurement-grid">
         <div>
           <dt className="text-xs font-semibold uppercase text-slate-600">Sample type</dt>
           <dd className="mt-1 capitalize text-slate-900">{condition.samplingType ?? 'Not reported'}</dd>
@@ -123,17 +143,13 @@ export function WaterQualityCard({
 
       <dl className="sample-dates">
         <div>
-          <dt className="font-medium text-slate-800">Observed</dt>
-          <dd>{condition.observedAt ? <time dateTime={condition.observedAt}>{formatTimestamp(condition.observedAt)}</time> : formatTimestamp(null)}</dd>
-        </div>
-        <div>
           <dt className="font-medium text-slate-800">Retrieved</dt>
           <dd>
             {condition.retrievedAt ? <time dateTime={condition.retrievedAt}>{formatTimestamp(condition.retrievedAt)}</time> : formatTimestamp(null)}
           </dd>
         </div>
       </dl>
-
-    </article>
+      </ConditionDetails>
+    </article></Card>
   );
 }

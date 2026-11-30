@@ -1,7 +1,12 @@
+import { Card, CardHeader, CardTitle, CardContent } from '../ui/card';
 import type { WeatherResponse } from '../../types';
 import { useEffect, useState } from 'react';
 import { NwsProvenance } from '../common/NwsProvenance';
 import { formatTimestamp } from '../../utils/formatTimestamp';
+import { ConditionDetails } from './ConditionDetails';
+import { ConditionLoading } from './ConditionLoading';
+import { Alert, AlertDescription } from '../ui/alert';
+import { Cloud, CloudLightning, CloudRain, Moon, Sun, Wind } from 'lucide-react';
 
 export function WeatherCard({ condition, loading = false, error }: {
   condition?: WeatherResponse; loading?: boolean; error?: string;
@@ -26,27 +31,46 @@ export function WeatherCard({ condition, loading = false, error }: {
     && retrieved <= now && now - retrieved <= 6 * 60 * 60 * 1000
     && Date.parse(forecast.validFrom) <= now && now < Date.parse(forecast.validTo);
   const historical = loading || !!error || condition?.availability === 'stale' || !fresh;
-  return <article aria-label="Weather" aria-busy={loading} className="condition-card">
-    <h2 className="text-lg font-semibold text-slate-900">Weather</h2>
+  const description = forecast?.shortForecast.toLowerCase() ?? '';
+  const sky = /thunder|storm/.test(description) ? 'storm' : /rain|shower|drizzle/.test(description) ? 'rain'
+    : /wind|breezy|gust/.test(description) ? 'wind' : /cloud|overcast|fog|haze/.test(description) ? 'cloud' : 'clear';
+  const theme = historical ? 'historical' : forecast?.isDaytime === false ? 'night'
+    : sky !== 'clear' ? sky : forecast?.isDaytime === true ? 'day' : 'neutral';
+  const WeatherIcon = sky === 'storm' ? CloudLightning : sky === 'rain' ? CloudRain : sky === 'wind' ? Wind
+    : sky === 'cloud' ? Cloud : forecast?.isDaytime === false ? Moon : forecast?.isDaytime === true ? Sun : Cloud;
+  return <Card asChild className="condition-card"><article aria-label="Weather" aria-busy={loading}>
+    <div className="condition-overview"><div className="condition-overview-content">
+    <CardHeader className="p-0"><CardTitle asChild><h2>Weather</h2></CardTitle></CardHeader><CardContent className="p-0">
     {loading && <p role="status">Loading weather forecast...</p>}
-    {error && <p role="status">{error}. Current forecast could not be verified.</p>}
+    {loading && !forecast && <ConditionLoading />}
+    {error && <Alert role="status" variant="destructive" className="mt-3"><AlertDescription>{error}. Current forecast could not be verified.</AlertDescription></Alert>}
     {!loading && (!forecast || condition?.availability === 'unavailable') && <p>
       Weather unavailable. {condition?.unavailableReason === 'unsupported-location'
         ? 'NWS has no supported forecast mapping for these coordinates.' : 'No usable weather forecast is available.'}
     </p>}
     {forecast && condition?.availability !== 'unavailable' && <>
-      {historical && <p role="status">Stale data: current weather forecast is unknown. Last-known forecast (historical).</p>}
-      <p className="mt-3 font-semibold">{forecast.name}: {forecast.shortForecast}</p>
-      <dl className="forecast-values">
+      {historical && <Alert role="status" variant="warning" className="mt-3"><AlertDescription>Stale data: current weather forecast is unknown. Last-known forecast (historical).</AlertDescription></Alert>}
+      <div className="weather-widget" data-weather={theme}>
+      <div className="weather-widget-heading"><span>{historical ? 'Historical forecast' : 'NWS forecast'}</span><WeatherIcon className="weather-symbol" aria-hidden="true" /></div>
+      <p className="weather-summary">{forecast.name}: {forecast.shortForecast}</p>
+      <dl className="forecast-values weather-widget-values">
         <div><dt>Air temperature (forecast)</dt><dd>{forecast.temperature}°{forecast.temperatureUnit}</dd></div>
-        <div><dt>Wind (forecast)</dt><dd>{forecast.windSpeed} {forecast.windDirection}</dd></div>
+        <div><dt><Wind size={13} aria-hidden="true" /> Wind (forecast)</dt><dd>{forecast.windSpeed} {forecast.windDirection}</dd></div>
+      </dl>
+      </div>
+    </>}
+    <p className="safety-note">Weather forecasts are not live observations or a swimming-safety assessment. Check water quality, ocean risk, and official alerts separately.</p>
+    </CardContent></div></div>
+    {condition && <ConditionDetails>
+      {forecast && condition.availability !== 'unavailable' && <>
+      <dl className="forecast-values">
         <div><dt>Precipitation probability</dt><dd>{forecast.precipitationProbabilityPercent == null ? 'Not reported' : `${forecast.precipitationProbabilityPercent}%`}</dd></div>
         <div className="forecast-period"><dt>Forecast valid from</dt><dd><time dateTime={forecast.validFrom}>{formatTimestamp(forecast.validFrom)}</time></dd></div>
         <div className="forecast-period"><dt>Forecast valid until</dt><dd><time dateTime={forecast.validTo}>{formatTimestamp(forecast.validTo)}</time></dd></div>
       </dl>
       <p className="mt-3">{forecast.detailedForecast}</p>
     </>}
-    {condition && <NwsProvenance {...condition} />}
-    <p className="safety-note">Weather forecasts are not live observations or a swimming-safety assessment. Check water quality, ocean risk, and official alerts separately.</p>
-  </article>;
+      <NwsProvenance {...condition} />
+    </ConditionDetails>}
+  </article></Card>;
 }

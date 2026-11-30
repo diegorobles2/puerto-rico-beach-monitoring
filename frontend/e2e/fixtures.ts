@@ -95,6 +95,9 @@ export const test = base.extend<ConditionFixtures>({
     await context.route('**/*', async (route) => {
       const request = route.request();
       const url = new URL(request.url());
+      if (url.origin === 'https://fixture.supabase.co' && request.method() === 'GET' && url.pathname === '/rest/v1/user_profiles') {
+        return route.fulfill({ json: [] });
+      }
       if (request.method() === 'GET' && /^https:\/\/[abc]\.tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(url.href)) {
         await route.fulfill({ contentType: 'image/png', body: Buffer.from(
           'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64') });

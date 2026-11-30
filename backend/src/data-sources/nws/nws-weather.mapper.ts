@@ -36,6 +36,7 @@ export function mapNwsWeather(payload: unknown, sourceUrl: string, retrievedAt: 
       precipitationProbabilityPercent = probability.value as number | null;
     }
     return {
+      ...(typeof period.isDaytime === 'boolean' ? { isDaytime: period.isDaytime } : {}),
       name: period.name, validFrom: new Date(period.startTime).toISOString(), validTo: new Date(period.endTime).toISOString(),
       temperature: period.temperature, temperatureUnit: period.temperatureUnit as 'C' | 'F',
       windSpeed: period.windSpeed, windDirection: period.windDirection, precipitationProbabilityPercent,

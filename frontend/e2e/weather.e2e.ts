@@ -1,11 +1,29 @@
+import { expandCardDetails } from './card-details';
 import { chooseSelect, reselectBeach } from './select';
 import { test, expect, weather } from './fixtures';
+
+test.describe('night forecast widget', () => {
+  test.use({ conditionOverrides: { 1: { weather: { ...weather, forecast: { ...weather.forecast!, isDaytime: false } } } } });
+  test('keeps forecast values readable on desktop and mobile', async ({ page }, testInfo) => {
+    await page.goto('/');
+    const card = page.getByRole('article', { name: 'Weather', exact: true });
+    await expect(card.locator('.weather-widget')).toHaveAttribute('data-weather', 'night');
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.getByText('80°F')).toBeVisible();
+      expect(await card.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      await card.screenshot({ path: testInfo.outputPath(`weather-widget-${width}.png`), animations: 'disabled' });
+    }
+  });
+});
 
 test('weather uses its own card and follows the selected beach', async ({ page }) => {
   await page.goto('/');
   const card = page.getByRole('article', { name: 'Weather', exact: true });
   await expect(card).toContainText('80°F');
   await expect(card).toContainText('not live observations');
+  await expandCardDetails(card);
   await expect(card.getByRole('link', { name: 'Read NWS source' })).toHaveAttribute('href', weather.sourceUrl!);
   await chooseSelect(page, page.getByRole('combobox', { name: 'Select beach' }), '2');
   await expect(card).toContainText('88°F');
