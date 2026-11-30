@@ -1,3 +1,4 @@
+import { expandCardDetails } from './card-details';
 import { chooseSelect, getSelectOptions } from './select';
 import { test, expect, waterQuality, oceanRisk } from './fixtures';
 import { usabilityOverrides, openUsabilitySession } from './usability-fixtures';
@@ -8,6 +9,7 @@ test('manual fixture mode labels synthetic data and intercepts source navigation
   await openUsabilitySession(page, context);
   await expect(page).toHaveTitle('Synthetic O4 usability session');
   await expect(page.getByText(/SYNTHETIC USABILITY SESSION — clock/)).toBeVisible();
+  await expandCardDetails(page.locator('.condition-card').first());
   const popupPromise = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'Read report', exact: true }).click();
   const popup = await popupPromise;
@@ -58,9 +60,11 @@ test('O4 fixture T5: both categories expose independent sources and timestamps',
   await expect(water).toContainText('2026-11-13');
   await expect(water).toContainText('Observed');
   await expect(water).toContainText('Retrieved');
+  await expandCardDetails(water);
   await expect(water.getByRole('link', { name: 'Read report' })).toHaveAttribute('href', waterQuality.sourceUrl!);
   await expect(risk).toContainText('NWS');
   await expect(risk.locator('time')).toHaveCount(2);
+  await expandCardDetails(risk);
   await expect(risk.getByRole('link', { name: 'Read NWS source' })).toHaveAttribute('href', oceanRisk.sourceUrl!);
 });
 

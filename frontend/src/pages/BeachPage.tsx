@@ -10,6 +10,7 @@ import { OceanRiskCard } from '../components/status/OceanRiskCard';
 import { AlertsCard } from '../components/status/AlertsCard';
 import { WaterQualityCard } from '../components/status/WaterQualityCard';
 import { WeatherCard } from '../components/status/WeatherCard';
+import { ConditionsGrid } from '../components/status/ConditionsGrid';
 import { getAlerts, getOceanRisk, getBeachConditions, getBeaches, getWeather } from '../services/beachApi';
 import type { AlertsResponse, OceanRiskResponse, Beach, WaterQualityCondition, WeatherResponse } from '../types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
@@ -198,12 +199,12 @@ export function BeachPage() {
           {beach ? <BeachDetails beach={beach} distanceKm={selectedDistanceKm} /> : null}
         </header>
 
-      <div id="beach-conditions" tabIndex={-1} aria-label="Beach conditions" role="region" className="conditions-grid">
+      <ConditionsGrid>
         <WaterQualityCard condition={condition} loading={loading} error={error} />
         <OceanRiskCard condition={risks[String(selectedBeachId)]?.data} loading={risks[String(selectedBeachId)]?.loading} error={risks[String(selectedBeachId)]?.error} />
         <AlertsCard response={alerts[String(selectedBeachId)]?.data} loading={alerts[String(selectedBeachId)]?.loading} error={alerts[String(selectedBeachId)]?.error} />
         <WeatherCard condition={weather[String(selectedBeachId)]?.data} loading={weather[String(selectedBeachId)]?.loading} error={weather[String(selectedBeachId)]?.error} />
-      </div>
+      </ConditionsGrid>
       </section>
       </div>
     </main>

@@ -157,7 +157,7 @@ test.describe('keyboard access', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Beach conditions' })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: 'Read report' })).toBeFocused();
+    await expect(page.locator('.condition-card summary').first()).toBeFocused();
   });
 
   test('source links can be followed from the keyboard', async ({ page, context }) => {
@@ -165,11 +165,15 @@ test.describe('keyboard access', () => {
     await context.route(waterQuality.sourceUrl!, (route) => route.fulfill({ contentType: 'text/html', body: '<title>DRNA report</title>' }));
     await loadedPage(page);
     const link = page.getByRole('link', { name: 'Read report' });
+    await tabUntil(page, page.locator('.condition-card summary').first());
+    await page.keyboard.press('Enter');
     await tabUntil(page, link);
     const [popup] = await Promise.all([context.waitForEvent('page'), page.keyboard.press('Enter')]);
     await expect(popup).toHaveURL(waterQuality.sourceUrl!);
     await popup.close();
 
+    await tabUntil(page, risk(page).locator('summary'));
+    await page.keyboard.press('Enter');
     const nwsLinks = page.getByRole('link', { name: 'Read NWS source' });
     await expect(nwsLinks.first()).toHaveAttribute('href', /^https:\/\/api\.weather\.gov\//);
     await tabUntil(page, nwsLinks.first());
@@ -206,9 +210,9 @@ test.describe('keyboard access', () => {
       seen.push(focus.name);
       expect(focus.outline, `focus indicator on ${focus.name}`).toBe(true);
     }
-    // Sanity check that the walk covered the controls, markers and source links.
+    // Collapsed details stay out of the tab order; their disclosure controls remain reachable.
     expect(seen.length).toBeGreaterThan(beaches.length);
-    expect(seen.some((name) => name.includes('Read report'))).toBe(true);
+    expect(seen.some((name) => name.includes('View details'))).toBe(true);
   });
 });
 

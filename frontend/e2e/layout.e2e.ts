@@ -1,3 +1,4 @@
+import { expandCardDetails } from './card-details';
 import { chooseSelect } from './select';
 import { test, expect, selectedBeach } from './fixtures';
 
@@ -13,8 +14,8 @@ test('desktop shows both hazard cards alongside the map, before scrolling', asyn
   const riskBox = await risk.boundingBox();
   expect(waterBox!.x).toBeGreaterThan(map!.x + map!.width);
   expect(Math.abs(waterBox!.y - riskBox!.y)).toBeLessThan(2);
-  expect(waterBox!.y).toBeLessThan(350);
-  expect(riskBox!.y).toBeLessThan(350);
+  expect(waterBox!.y + waterBox!.height).toBeLessThan(900);
+  expect(riskBox!.y + riskBox!.height).toBeLessThan(900);
   await page.screenshot({ path: test.info().outputPath('desktop.png'), fullPage: true });
 });
 
@@ -29,6 +30,7 @@ for (const width of [360, 390, 768, 1280]) {
     await expect(page.getByRole('heading', { name: selectedBeach.name, exact: true })).toBeVisible();
     const dimensions = await page.evaluate(() => ({ width: innerWidth, scroll: document.documentElement.scrollWidth }));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width);
+    await expandCardDetails(risk);
     await expect(risk.getByRole('link', { name: 'Read NWS source' })).toHaveAttribute('href', /weather.gov/);
     if (width < 600) {
       const showMap = page.getByRole('button', { name: 'Show map', exact: true });

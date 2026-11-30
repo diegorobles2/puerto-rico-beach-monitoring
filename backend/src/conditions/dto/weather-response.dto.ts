@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { WeatherForecast } from '../../types/domain';
 
 export class WeatherPeriodDto implements Omit<WeatherForecast, 'source'> {
+  @ApiPropertyOptional() isDaytime?: boolean;
   @ApiProperty() name!: string;
   @ApiProperty({ format: 'date-time' }) validFrom!: string;
   @ApiProperty({ format: 'date-time' }) validTo!: string;
