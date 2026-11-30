@@ -65,11 +65,14 @@ test('O1 granted geolocation sorts by deterministic distance and can be cleared'
   expect(nearestOption.value).toBe(String(nearest.id));
   expect(nearestOption.text).toContain('0 m');
   await expect(markers(page)).toHaveCount(36); // 35 beaches plus the user's location.
+  await expect(page.locator('.user-location-photo')).toBeVisible();
+  await expect(page.locator('.user-location-photo img')).toHaveCount(0); // Guest icon fallback.
   await chooseSelect(page, selection(page), String(nearest.id));
   await expect(page.getByText('Distance from you:', { exact: true })).toBeVisible();
   await expect(page.getByRole('definition').filter({ hasText: /^0 m$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Stop using my location', exact: true }).click();
   await expect(markers(page)).toHaveCount(35);
+  await expect(page.locator('.user-location-photo')).toHaveCount(0);
   expect((await getSelectOptions(page, selection(page))).map(option => option.text)).toEqual(optionLabels(beaches));
   await expect(page.getByText('Distance from you:', { exact: true })).toHaveCount(0);
 });

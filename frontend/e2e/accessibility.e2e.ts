@@ -8,10 +8,11 @@ import { test, expect, beaches, selectedBeach, staleOceanRisk, staleWaterQuality
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectNoAxeViolations(page: Page) {
-  // Let Leaflet's popup fades settle so contrast is measured at full opacity. Re-check the live
-  // DOM each time: a popup whose marker was filtered out fades away and is removed.
+  // Measure contrast after popup/menu fades finish; closing overlays may disappear meanwhile.
   await page.waitForFunction(() =>
-    [...document.querySelectorAll('.leaflet-popup')].every((popup) => getComputedStyle(popup).opacity === '1'));
+    [...document.querySelectorAll('.leaflet-popup, .select-content, .beach-picker-popover, .profile-menu')]
+      .every(popup => getComputedStyle(popup).opacity === '1'
+        && popup.getAnimations().every(animation => animation.playState !== 'running')));
   const all = await new AxeBuilder({ page }).withTags(WCAG_TAGS).disableRules(['target-size']).analyze();
   // WCAG 2.5.8 "Equivalent" exception: nearby beach markers can overlap at island zoom, and the
   // same selection is offered by the 44px "Select beach" control. All other targets are checked.
@@ -52,7 +53,8 @@ test.describe('axe scans', () => {
     for (const name of ['Municipality', 'Select beach']) {
       await page.getByRole('combobox', { name, exact: true }).click();
       await expect(page.getByRole('listbox')).toBeVisible();
-      await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      const surface = name === 'Select beach' ? page.locator('.beach-picker-popover') : page.getByRole('listbox');
+      await expect(surface).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(page.locator('#root')).toHaveAttribute('inert', '');
       await expectNoAxeViolations(page);
       await page.screenshot({ path: test.info().outputPath(`${name === 'Municipality' ? 'municipality' : 'beach'}-dropdown.png`) });
@@ -120,9 +122,10 @@ test.describe('keyboard access', () => {
     await tabUntil(page, selection(page));
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('listbox')).toBeVisible();
-    await expect(page.getByRole('option').and(page.locator('[data-value="1"]'))).toBeFocused();
+    const search = page.getByRole('combobox', { name: 'Search beaches in list' });
+    await expect(search).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toBeFocused();
+    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
     await expect(selection(page)).toHaveAttribute('data-value', String(selectedBeach.id));
     await expect(page.getByRole('heading', { level: 2, name: selectedBeach.name, exact: true })).toBeVisible();

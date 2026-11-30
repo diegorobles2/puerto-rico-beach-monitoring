@@ -12,6 +12,27 @@ npm.cmd run test:e2e
 ```
 
 On Linux, browser installation needs `playwright install --with-deps chromium`.
+
+Condition cards start collapsed with matching dimensions. Current status, stale/error
+warnings, alert titles/severity, and key measurements remain visible. Each native
+`details` disclosure expands independently to expose additional measurements,
+forecast text, timestamps, and source links. Source-navigation checks explicitly
+open the relevant card before following its links. `card-details.e2e.ts` checks
+equal collapsed dimensions and keyboard expansion/collapse at 390px and 1280px.
+Card overview heights are synchronized independently of expanded content, so
+disclosure controls stay anchored while details grow downward. Card and dropdown
+motion uses 220ms easing and respects reduced-motion preferences. Browsers without
+intrinsic-size transitions retain working card disclosures without the height animation.
+`dropdown-animation.e2e.ts` checks both selectors, Escape/focus restoration, and
+reduced motion at desktop and mobile widths.
+
+The beach selector composes the React 18-compatible shadcn Command and Popover;
+its search filters the current catalog results without changing the outer filters.
+Municipality filtering retains Select. Notices use Alert; loading placeholders
+use decorative Skeletons alongside spoken status; account inputs use Field with
+linked validation errors. The location action has a keyboard-accessible Tooltip.
+`product-ui.e2e.ts` verifies these interactions without contacting live Auth services.
+
 Run only discovery with `npx.cmd playwright test discovery.e2e.ts`; run an individual
 case with `npx.cmd playwright test discovery.e2e.ts --grep "O1 map loading"`
 (replace the grep text with the desired test title from `--list`).
