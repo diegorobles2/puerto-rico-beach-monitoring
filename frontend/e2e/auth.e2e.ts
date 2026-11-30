@@ -1,5 +1,6 @@
 import { test, expect, NOW } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
+import { waitForOverlayAnimations } from './accessibility';
 
 const user = {
   id: 'e9dbf6b6-b134-40ce-a0c1-f0b10837fcde', email: 'fixture@example.test',
@@ -65,6 +66,7 @@ test('real Auth client logs in, restores after reload, and logs out without bloc
     const settings = page.getByRole('menuitem', { name: 'Account settings', exact: true });
     await expect(settings).toHaveAttribute('href', '#account');
     await expect(page.getByRole('menu')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await waitForOverlayAnimations(page);
     const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).disableRules(['target-size']).analyze();
     const targets = await new AxeBuilder({ page }).withRules(['target-size']).exclude('.beach-marker').analyze();
     expect([...scan.violations, ...targets.violations].map(item => item.id)).toEqual([]);
