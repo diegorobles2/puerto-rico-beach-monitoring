@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MapPin } from 'lucide-react';
 import { BeachDetails } from '../components/beach/BeachDetails';
 import { BeachSearch } from '../components/beach/BeachSearch';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { filterBeaches, listMunicipalities } from '../utils/beachFilters';
-import { formatDistance } from '../utils/distance';
 import { BeachMap } from '../components/map/BeachMap';
 import { OceanRiskCard } from '../components/status/OceanRiskCard';
 import { AlertsCard } from '../components/status/AlertsCard';
@@ -13,11 +11,16 @@ import { WeatherCard } from '../components/status/WeatherCard';
 import { ConditionsGrid } from '../components/status/ConditionsGrid';
 import { getAlerts, getOceanRisk, getBeachConditions, getBeaches, getWeather } from '../services/beachApi';
 import type { AlertsResponse, OceanRiskResponse, Beach, WaterQualityCondition, WeatherResponse } from '../types';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { BeachPicker } from '../components/beach/BeachPicker';
+import { Alert, AlertDescription } from '../components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { CommunityReports } from '../components/reports/CommunityReports';
 
 interface Resource<T> { data?: T; loading: boolean; error?: string }
 
-export function BeachPage() {
+export function BeachPage({ signedIn = false, username, photoUrl, initialBeachId, onBeachSelect }: {
+  signedIn?: boolean; username?: string; photoUrl?: string | null; initialBeachId?: string | null; onBeachSelect?: (id: string) => void;
+} = {}) {
   const [beaches, setBeaches] = useState<Beach[]>([]);
   const [selectedBeachId, setSelectedBeachId] = useState<number | string | null>(null);
   const [beach, setBeach] = useState<Beach | null>(null);
@@ -29,6 +32,8 @@ export function BeachPage() {
   const [weather, setWeather] = useState<Record<string, Resource<WeatherResponse>>>({});
   const [query, setQuery] = useState('');
   const [municipality, setMunicipality] = useState('');
+  const [tab, setTab] = useState('conditions');
+  const [reportsVisited, setReportsVisited] = useState(false);
   const geolocation = useGeolocation();
 
   const municipalities = useMemo(() => listMunicipalities(beaches), [beaches]);
@@ -82,7 +87,7 @@ export function BeachPage() {
         const items = await getBeaches();
         setBeaches(items);
         if (items.length > 0) {
-          setSelectedBeachId(items[0].id);
+          setSelectedBeachId(items.find(item => String(item.id) === initialBeachId)?.id ?? items[0].id);
         } else {
           setLoading(false);
         }
@@ -94,6 +99,10 @@ export function BeachPage() {
 
     void loadBeaches();
   }, []);
+
+  useEffect(() => {
+    if (selectedBeachId != null) onBeachSelect?.(String(selectedBeachId));
+  }, [selectedBeachId, onBeachSelect]);
 
   useEffect(() => {
     if (selectedBeachId == null) return;
@@ -155,32 +164,14 @@ export function BeachPage() {
       ) : null}
 
       {beaches.length > 0 && results.length === 0 ? (
-        <p role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <Alert role="status" variant="warning"><AlertDescription>
           No beaches match your search. Clear the filters to see all {beaches.length} beaches.
-        </p>
+        </AlertDescription></Alert>
       ) : null}
 
       {results.length > 0 ? (
         <div className="beach-selection">
-            <label htmlFor="beach-selector" className="sr-only">Select beach</label>
-          <Select
-            value={String(selectedBeachId)}
-            onValueChange={setSelectedBeachId}
-          >
-              <SelectTrigger id="beach-selector" data-value={String(selectedBeachId)} className="beach-picker-trigger">
-                <MapPin aria-hidden="true" size={18} strokeWidth={1.7} />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="beach-picker-menu">
-            {results.map(({ beach: item, distanceKm }) => (
-              <SelectItem key={String(item.id)} value={String(item.id)} data-value={String(item.id)}>
-                {item.name}
-                {item.municipality ? ` (${item.municipality})` : ''}
-                {distanceKm != null ? ` · ${formatDistance(distanceKm)}` : ''}
-              </SelectItem>
-            ))}
-            </SelectContent>
-          </Select>
+          <BeachPicker results={results} value={String(selectedBeachId)} onSelect={setSelectedBeachId} />
         </div>
       ) : null}
 
@@ -189,6 +180,12 @@ export function BeachPage() {
         selectedBeachId={selectedBeachId}
         onSelect={setSelectedBeachId}
         userLocation={geolocation.location}
+        username={username}
+        photoUrl={photoUrl}
+        onSkipToConditions={() => {
+          setTab('conditions');
+          requestAnimationFrame(() => document.getElementById('beach-conditions')?.focus());
+        }}
       />
       </div>
 
@@ -199,12 +196,23 @@ export function BeachPage() {
           {beach ? <BeachDetails beach={beach} distanceKm={selectedDistanceKm} /> : null}
         </header>
 
+      <Tabs value={tab} onValueChange={value => { setTab(value); if (value === 'reports') setReportsVisited(true); }}>
+        <TabsList className="beach-tabs" aria-label="Beach information">
+          <TabsTrigger value="conditions">Conditions</TabsTrigger>
+          <TabsTrigger value="reports">Community reports</TabsTrigger>
+        </TabsList>
+      <TabsContent value="conditions">
       <ConditionsGrid>
         <WaterQualityCard condition={condition} loading={loading} error={error} />
         <OceanRiskCard condition={risks[String(selectedBeachId)]?.data} loading={risks[String(selectedBeachId)]?.loading} error={risks[String(selectedBeachId)]?.error} />
         <AlertsCard response={alerts[String(selectedBeachId)]?.data} loading={alerts[String(selectedBeachId)]?.loading} error={alerts[String(selectedBeachId)]?.error} />
         <WeatherCard condition={weather[String(selectedBeachId)]?.data} loading={weather[String(selectedBeachId)]?.loading} error={weather[String(selectedBeachId)]?.error} />
       </ConditionsGrid>
+      </TabsContent>
+      <TabsContent value="reports" forceMount hidden={tab !== 'reports'}>
+        {reportsVisited && selectedBeachId != null && <CommunityReports key={String(selectedBeachId)} beachId={String(selectedBeachId)} signedIn={signedIn} hasProfile={!!username} />}
+      </TabsContent>
+      </Tabs>
       </section>
       </div>
     </main>

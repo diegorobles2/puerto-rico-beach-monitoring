@@ -32,11 +32,17 @@ export function BeachMap({
   selectedBeachId,
   onSelect,
   userLocation = null,
+  onSkipToConditions,
+  username,
+  photoUrl,
 }: {
   beaches?: Beach[];
+  onSkipToConditions?: () => void;
   selectedBeachId?: number | string | null;
   onSelect?: (beachId: number | string) => void;
   userLocation?: Coordinates | null;
+  username?: string;
+  photoUrl?: string | null;
 }) {
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -56,6 +62,7 @@ export function BeachMap({
       </Button>
       <a
         href="#beach-conditions"
+        onClick={onSkipToConditions ? event => { event.preventDefault(); onSkipToConditions(); } : undefined}
         className="sr-only focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus:rounded focus:bg-white focus:px-3 focus:text-sky-800 focus:underline"
       >
         Skip map to beach conditions
@@ -100,7 +107,7 @@ export function BeachMap({
               </Marker>
             );
           })}
-          {userLocation ? <UserLocationMarker position={[userLocation.latitude, userLocation.longitude]} /> : null}
+          {userLocation ? <UserLocationMarker position={[userLocation.latitude, userLocation.longitude]} username={username} photoUrl={photoUrl} /> : null}
         </MapContainer>
       </div>
       <p id="beach-map-help" className="map-help">

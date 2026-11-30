@@ -46,7 +46,7 @@ it('offers logout for restored accounts', async () => {
 it('disables login while restoring a session or when unconfigured', () => {
   const view = render(<LoginPage session={null} restoring />);
   expect(screen.getByLabelText('Email')).toBeDisabled();
-  expect(screen.getByText('Restoring session...')).toHaveAttribute('role', 'status');
+  expect(screen.getByText('Restoring session...').closest('[role="status"]')).toBeInTheDocument();
   vi.mocked(isAuthConfigured).mockReturnValue(false);
   view.rerender(<LoginPage session={null} restoring={false} />);
   expect(screen.getByLabelText('Email')).toBeDisabled();
