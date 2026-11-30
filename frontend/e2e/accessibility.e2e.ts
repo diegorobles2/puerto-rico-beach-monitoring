@@ -8,10 +8,11 @@ import { test, expect, beaches, selectedBeach, staleOceanRisk, staleWaterQuality
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectNoAxeViolations(page: Page) {
-  // Let Leaflet's popup fades settle so contrast is measured at full opacity. Re-check the live
-  // DOM each time: a popup whose marker was filtered out fades away and is removed.
+  // Measure contrast after popup/menu fades finish; closing overlays may disappear meanwhile.
   await page.waitForFunction(() =>
-    [...document.querySelectorAll('.leaflet-popup')].every((popup) => getComputedStyle(popup).opacity === '1'));
+    [...document.querySelectorAll('.leaflet-popup, .select-content, .beach-picker-popover, .profile-menu')]
+      .every(popup => getComputedStyle(popup).opacity === '1'
+        && popup.getAnimations().every(animation => animation.playState !== 'running')));
   const all = await new AxeBuilder({ page }).withTags(WCAG_TAGS).disableRules(['target-size']).analyze();
   // WCAG 2.5.8 "Equivalent" exception: nearby beach markers can overlap at island zoom, and the
   // same selection is offered by the 44px "Select beach" control. All other targets are checked.
