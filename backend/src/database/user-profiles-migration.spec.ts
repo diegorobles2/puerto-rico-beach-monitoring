@@ -2,6 +2,7 @@ import knex, { type Knex } from 'knex';
 import { up, down } from './migrations/20261129220000_add_user_profiles';
 import { up as publishProfiles, down as unpublishProfiles } from './migrations/20261129230000_publish_report_author_profiles';
 import { up as createReports } from './migrations/20261129233000_add_community_reports';
+import { up as addReportDeletion, down as removeReportDeletion } from './migrations/20261130120000_add_report_deletion';
 import { ReportsService } from '../reports/reports.service';
 
 const connection = process.env.NWS_MIGRATION_TEST_DATABASE_URL;
@@ -146,6 +147,7 @@ const file = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png';
       await trx('beaches').insert([{ id: 1 }, { id: 2 }]);
       await trx('user_profiles').insert([{ user_id: alice, username: 'alice', avatar_path: `${alice}/${file}` }, { user_id: bob, username: 'bob' }]);
       await createReports(trx);
+      await addReportDeletion(trx);
       reports = new ReportsService(trx);
     });
     it('persists a report with its verified author identity and selected beach', async () => {
@@ -183,6 +185,66 @@ const file = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png';
       await asUser(bob);
       expect(await trx('community_reports').select('message')).toHaveLength(1);
       await expect(trx('community_reports').insert({ beach_id: 1, author_id: alice, category: 'parking', message: 'Pretending to be another author.' })).rejects.toMatchObject({ code: '42501' });
+    });
+    it('lets the author delete their own report and removes its text immediately', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await expect(reports.remove(1, report.id, alice)).resolves.toBeUndefined();
+      expect((await reports.findAll(1)).items).toEqual([]);
+      const row = await trx('community_reports').where({ id: report.id }).first();
+      expect(row.message).toBeNull();
+      expect(row.deleted_at).toBeInstanceOf(Date);
+    });
+    it('rejects deletion by another user and keeps the report', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await expect(reports.remove(1, report.id, bob)).rejects.toMatchObject({ status: 403 });
+      expect((await reports.findAll(1)).items.map(item => item.id)).toEqual([report.id]);
+    });
+    it('returns 404 for missing, already deleted, or other-beach reports', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await expect(reports.remove(2, report.id, alice)).rejects.toMatchObject({ status: 404 });
+      await expect(reports.remove(1, '999999', alice)).rejects.toMatchObject({ status: 404 });
+      await reports.remove(1, report.id, alice);
+      await expect(reports.remove(1, report.id, alice)).rejects.toMatchObject({ status: 404 });
+      await expect(reports.remove(1, '1;drop table beaches', alice)).rejects.toMatchObject({ status: 400 });
+    });
+    it('does not reset the posting cooldown when a report is deleted', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await reports.remove(1, report.id, alice);
+      await expect(reports.create(1, alice, { category: 'parking', message: 'Posting again right after deleting.' })).rejects.toMatchObject({ status: 429 });
+    });
+    it('hides deleted reports from direct reads and denies direct deletes or edits', async () => {
+      const kept = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await trx('community_reports').insert({ beach_id: 1, author_id: bob, category: 'access', message: 'This one will be deleted.' });
+      const removed = await trx('community_reports').where({ author_id: bob }).first('id');
+      await reports.remove(1, String(removed.id), bob);
+      await asUser(alice);
+      expect((await trx('community_reports').select('id')).map(row => String(row.id))).toEqual([kept.id]);
+      // Savepoints keep the test transaction usable after each expected failure.
+      await expect(trx.transaction(sp => sp('community_reports').where({ id: kept.id }).delete())).rejects.toMatchObject({ code: '42501' });
+      await expect(trx.transaction(sp => sp('community_reports').where({ id: kept.id }).update({ message: 'Edited through the Data API.' }))).rejects.toMatchObject({ code: '42501' });
+    });
+    it('rejects deleted rows that still carry text, and live rows without it', async () => {
+      await expect(trx.transaction(sp => sp('community_reports').insert({ beach_id: 1, author_id: alice, category: 'parking', message: 'Deleted but still has text.', deleted_at: sp.fn.now() }))).rejects.toMatchObject({ code: '23514' });
+      await expect(trx.transaction(sp => sp('community_reports').insert({ beach_id: 1, author_id: alice, category: 'parking', message: null }))).rejects.toMatchObject({ code: '23514' });
+    });
+    it('posts and deletes reports without privileges on any other table, so official records cannot change', async () => {
+      // A role that can only read beaches/profiles and write community_reports. Role changes roll back with the test.
+      await trx.raw(`
+        create role report_writer_fixture nologin bypassrls;
+        grant select on public.beaches, public.user_profiles to report_writer_fixture;
+        grant select, insert, update on public.community_reports to report_writer_fixture;
+        set local role report_writer_fixture;
+      `);
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await reports.remove(1, report.id, alice);
+      await expect(trx('beaches').where({ id: 1 }).delete()).rejects.toMatchObject({ code: '42501' });
+    });
+    it('rolls back to hard deletion without leaving tombstones', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await reports.remove(1, report.id, alice);
+      await removeReportDeletion(trx);
+      expect(await trx('community_reports').count('* as count').first()).toEqual({ count: '0' });
+      expect(await trx.schema.withSchema('public').hasColumn('community_reports', 'deleted_at')).toBe(false);
     });
   });
 });

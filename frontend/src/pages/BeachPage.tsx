@@ -18,8 +18,8 @@ import { CommunityReports } from '../components/reports/CommunityReports';
 
 interface Resource<T> { data?: T; loading: boolean; error?: string }
 
-export function BeachPage({ signedIn = false, username, photoUrl, initialBeachId, onBeachSelect }: {
-  signedIn?: boolean; username?: string; photoUrl?: string | null; initialBeachId?: string | null; onBeachSelect?: (id: string) => void;
+export function BeachPage({ signedIn = false, userId, username, photoUrl, initialBeachId, onBeachSelect }: {
+  signedIn?: boolean; userId?: string; username?: string; photoUrl?: string | null; initialBeachId?: string | null; onBeachSelect?: (id: string) => void;
 } = {}) {
   const [beaches, setBeaches] = useState<Beach[]>([]);
   const [selectedBeachId, setSelectedBeachId] = useState<number | string | null>(null);
@@ -210,7 +210,7 @@ export function BeachPage({ signedIn = false, username, photoUrl, initialBeachId
       </ConditionsGrid>
       </TabsContent>
       <TabsContent value="reports" forceMount hidden={tab !== 'reports'}>
-        {reportsVisited && selectedBeachId != null && <CommunityReports key={String(selectedBeachId)} beachId={String(selectedBeachId)} signedIn={signedIn} hasProfile={!!username} />}
+        {reportsVisited && selectedBeachId != null && <CommunityReports key={String(selectedBeachId)} beachId={String(selectedBeachId)} signedIn={signedIn} userId={userId} hasProfile={!!username} />}
       </TabsContent>
       </Tabs>
       </section>

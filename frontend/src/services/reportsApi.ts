@@ -35,3 +35,15 @@ export async function postReport(beachId: string, input: { category: CommunityRe
   if (!isReport(report, beachId)) throw new Error('Your report could not be confirmed. Reload the reports before trying again.');
   return report;
 }
+// The server identifies the author from the access token. A 404 means the report is
+// already gone, which is the outcome the user asked for.
+export async function deleteReport(beachId: string, reportId: string): Promise<void> {
+  const token = await getAccessToken();
+  const response = await fetch(`${apiUrl}/reports/${encodeURIComponent(beachId)}/${encodeURIComponent(reportId)}`, {
+    method: 'DELETE', headers: { Authorization: `Bearer ${token}` },
+  });
+  if (response.ok || response.status === 404) return;
+  if (response.status === 401) throw new Error('Please log in again before deleting.');
+  if (response.status === 403) throw new Error('You can only delete your own reports.');
+  throw new Error('Your report could not be deleted. Please try again.');
+}

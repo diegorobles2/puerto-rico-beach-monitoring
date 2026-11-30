@@ -17,6 +17,10 @@ export function validateReport(input: unknown): { category: ReportCategory; mess
   if (message.length < 10 || message.length > 1000 || hasControlCharacter) throw new BadRequestException('Use 10–1000 characters without control characters.');
   return { category: body.category as ReportCategory, message };
 }
+// Report ids and pagination cursors are positive PostgreSQL bigint values.
+export function isReportId(value: unknown): value is string {
+  return typeof value === 'string' && /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n;
+}
 @Injectable()
 export class ReportsService {
   constructor(@Inject(DATABASE) private readonly db: Knex) {}
@@ -25,6 +29,7 @@ export class ReportsService {
   }
   private query(db: Knex = this.db) {
     return db('community_reports as r').join('user_profiles as p', 'p.user_id', 'r.author_id')
+      .whereNull('r.deleted_at')
       .select('r.id', 'r.beach_id', 'r.author_id', 'r.category', 'r.message', 'r.created_at', 'p.username', 'p.avatar_path');
   }
   private map(row: Record<string, unknown>): CommunityReport {
@@ -42,7 +47,7 @@ export class ReportsService {
       author: { userId: String(row.author_id), username: String(row.username), avatarUrl } };
   }
   async findAll(beachId: number, before?: string): Promise<{ items: CommunityReport[]; nextCursor: string | null }> {
-    if (before !== undefined && (typeof before !== 'string' || !/^[1-9]\d{0,18}$/.test(before) || BigInt(before) > 9223372036854775807n)) throw new BadRequestException('Invalid report cursor.');
+    if (before !== undefined && !isReportId(before)) throw new BadRequestException('Invalid report cursor.');
     await this.requireBeach(beachId);
     const query = this.query().where('r.beach_id', beachId).orderBy('r.id', 'desc').limit(21);
     if (before) query.where('r.id', '<', before);
@@ -62,5 +67,15 @@ export class ReportsService {
       const row = await this.query(trx).where('r.id', created.id).first();
       return this.map(row);
     });
+  }
+  // Only the verified author may delete. The text is removed immediately; the content-free
+  // row keeps counting toward the cooldown so delete-and-repost cannot bypass it.
+  async remove(beachId: number, reportId: string, authorId: string): Promise<void> {
+    if (!isReportId(reportId)) throw new BadRequestException('Invalid report identifier.');
+    const live = () => this.db('community_reports').where({ id: reportId, beach_id: beachId }).whereNull('deleted_at');
+    const deleted = await live().where({ author_id: authorId }).update({ deleted_at: this.db.fn.now(), message: null });
+    if (deleted) return;
+    if (!await live().first('id')) throw new NotFoundException('Report not found.');
+    throw new ForbiddenException('You can only delete your own reports.');
   }
 }

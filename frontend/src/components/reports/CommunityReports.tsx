@@ -2,15 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import type { CommunityReport } from '../../types';
 import { getReports } from '../../services/reportsApi';
-import { formatTimestamp } from '../../utils/formatTimestamp';
-import { ProfileAvatar } from '../common/ProfileAvatar';
 import { Alert, AlertDescription } from '../ui/alert';
-import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { Skeleton } from '../ui/skeleton';
-import { REPORT_CATEGORIES, ReportConditionForm } from './ReportConditionForm';
+import { ReportCard } from './ReportCard';
+import { ReportConditionForm } from './ReportConditionForm';
 
-export function CommunityReports({ beachId, signedIn, hasProfile }: { beachId: string; signedIn: boolean; hasProfile: boolean }) {
+export function CommunityReports({ beachId, signedIn, userId, hasProfile }: { beachId: string; signedIn: boolean; userId?: string; hasProfile: boolean }) {
   const [items, setItems] = useState<CommunityReport[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,13 +59,11 @@ export function CommunityReports({ beachId, signedIn, hasProfile }: { beachId: s
     {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     {!loading && !error && !items.length && <p>No reports for this beach yet. Be the first to share an observation.</p>}
     <ol className="report-list">{items.map(report => <li key={report.id}>
-      <article aria-label={`Report by ${report.author.username}`}>
-        <header className="report-author"><ProfileAvatar username={report.author.username} photoUrl={report.author.avatarUrl} />
-          <div className="report-author-meta"><p className="report-username">@{report.author.username}</p><p className="report-posted">Posted <time dateTime={report.createdAt}>{formatTimestamp(report.createdAt)}</time></p></div>
-          <Badge variant="secondary">{REPORT_CATEGORIES[report.category]}</Badge>
-        </header>
-        <p className="report-message">{report.message}</p>
-      </article>
+      <ReportCard report={report} own={signedIn && !!userId && report.author.userId === userId} onDeleted={id => {
+        setItems(previous => previous.filter(item => item.id !== id));
+        setPostedMessage('Your report was deleted.');
+        requestAnimationFrame(() => composeButton.current?.focus());
+      }} />
     </li>)}</ol>
     {cursor && <Button variant="outline" disabled={loading} onClick={() => void loadMore()}>Load more reports</Button>}
     {error && !cursor && <Button variant="outline" onClick={() => setRevision(value => value + 1)}>Retry reports</Button>}
