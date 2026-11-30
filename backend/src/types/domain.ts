@@ -38,6 +38,7 @@ export interface BeachAlert {
 }
 export interface CommunityReport { id: string; beachId: string; summary: string; createdAt: string; }
 export interface WeatherForecast {
+  isDaytime?: boolean;
   name: string;
   validFrom: string;
   validTo: string;

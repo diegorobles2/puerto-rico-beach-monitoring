@@ -15,6 +15,7 @@ export async function getWeather(beachId: number | string, signal?: AbortSignal)
     || (body.availability === 'unavailable' ? period !== null : (!period
       || !Number.isFinite(period.temperature) || !['C', 'F'].includes(period.temperatureUnit)
       || typeof period.name !== 'string' || typeof period.shortForecast !== 'string'
+      || (period.isDaytime !== undefined && typeof period.isDaytime !== 'boolean')
       || typeof period.detailedForecast !== 'string' || typeof period.windSpeed !== 'string' || typeof period.windDirection !== 'string'
       || !validDate(period.validFrom) || !validDate(period.validTo) || Date.parse(period.validFrom) >= Date.parse(period.validTo)
       || !validDate(body.observedAt) || !validDate(body.retrievedAt)

@@ -12,6 +12,16 @@ const weather: WeatherResponse = {
 };
 
 describe('WeatherCard', () => {
+  it.each([
+    [true, 'Sunny', 'day'], [false, 'Clear', 'night'], [true, 'Showers', 'rain'],
+    [true, 'Thunderstorms', 'storm'], [true, 'Windy', 'wind'], [true, 'Mostly Cloudy', 'cloud'],
+    [undefined, 'Clear', 'neutral'],
+  ] as const)('styles the actual forecast: %s / %s', (isDaytime, shortForecast, theme) => {
+    const { container, rerender } = render(<WeatherCard condition={{ ...weather, forecast: { ...weather.forecast!, isDaytime, shortForecast } }} />);
+    expect(container.querySelector('.weather-widget')).toHaveAttribute('data-weather', theme);
+    rerender(<WeatherCard condition={{ ...weather, availability: 'stale', forecast: { ...weather.forecast!, isDaytime, shortForecast } }} />);
+    expect(container.querySelector('.weather-widget')).toHaveAttribute('data-weather', 'historical');
+  });
   beforeEach(() => vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-17T01:00:00Z')));
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 

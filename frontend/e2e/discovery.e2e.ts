@@ -1,3 +1,4 @@
+import { expandCardDetails } from './card-details';
 import { chooseSelect, getSelectOptions } from './select';
 import { test, expect, beaches, waterQuality, oceanRisk, selectedBeach,
   selectedWaterQuality, selectedOceanRisk, selectedAlerts } from './fixtures';
@@ -116,6 +117,7 @@ test('O1 DRNA and NWS source links stay associated with their categories', async
     { card: alerts(page), name: 'Read NWS source', href: selectedAlerts.alerts![0].sourceUrl! },
   ];
   for (const { card, name, href } of links) {
+    await expandCardDetails(card);
     const link = card.getByRole('link', { name, exact: true });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', href);

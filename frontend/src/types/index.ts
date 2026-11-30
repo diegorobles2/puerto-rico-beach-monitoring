@@ -95,6 +95,7 @@ export interface CommunityReport {
 }
 
 export interface WeatherForecast {
+  isDaytime?: boolean;
   name: string;
   validFrom: string;
   validTo: string;

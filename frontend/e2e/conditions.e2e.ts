@@ -1,3 +1,4 @@
+import { expandCardDetails } from './card-details';
 import { chooseSelect, reselectBeach } from './select';
 import type { Page } from '@playwright/test';
 import { test, expect, beaches, waterQuality, oceanRisk, alerts as defaultAlerts,
@@ -39,6 +40,7 @@ for (const [label, condition, retrievedText] of [
       await expect(water(page)).toContainText('231 colonies/100 mL');
       await expect(water(page).getByRole('definition').filter({ hasText: new RegExp('^' + condition.observedAt + '$') })).toBeVisible();
       await expect(water(page)).toContainText(retrievedText);
+      await expandCardDetails(water(page));
       await expect(water(page).getByRole('link', { name: 'Read report', exact: true })).toHaveAttribute('href', waterQuality.sourceUrl!);
       await expect(water(page).getByText('Advisory', { exact: true })).toHaveCount(0);
       await expect(water(page)).not.toContainText('The latest sample indicates suitable water quality');
@@ -60,6 +62,7 @@ test.describe('stale ocean risk', () => {
     await expect(risk(page).locator('time')).toHaveCount(2);
     await expect(risk(page).locator('time').nth(0)).toHaveAttribute('datetime', staleOceanRisk.observedAt!);
     await expect(risk(page).locator('time').nth(1)).toHaveAttribute('datetime', staleOceanRisk.retrievedAt!);
+    await expandCardDetails(risk(page));
     await expect(risk(page).getByRole('link', { name: 'Read NWS source', exact: true })).toHaveAttribute('href', staleOceanRisk.sourceUrl!);
     await expectFreshWater(page);
     await expect(alerts(page)).toContainText('No active alerts reported by the latest NWS check.');
@@ -140,6 +143,7 @@ test('failed ocean refetch on beach reselection retains history, then recovers',
   await expect(risk(page)).toContainText('Last-known risk: low (historical)');
   await expect(risk(page)).toContainText(oceanRisk.summary);
   await expect(risk(page)).not.toContainText('Current rip-current risk: low');
+  await expandCardDetails(risk(page));
   await expect(risk(page).getByRole('link', { name: 'Read NWS source', exact: true })).toHaveAttribute('href', oceanRisk.sourceUrl!);
   await expect(risk(page).locator('time').nth(1)).toHaveAttribute('datetime', oceanRisk.retrievedAt!);
   await expect(alerts(page)).toHaveAttribute('aria-busy', 'false');
@@ -172,6 +176,7 @@ for (const beachId of [1, 2]) {
       await expect(alerts(page).getByText('Active alerts', { exact: true })).toHaveCount(0);
       await expect(alerts(page)).toContainText(selectedAlerts.alerts![0].title);
       await expect(alerts(page)).toContainText(selectedAlerts.alerts![0].description);
+      await expandCardDetails(alerts(page));
       await expect(alerts(page).getByRole('link', { name: 'Read NWS source', exact: true })).toHaveAttribute('href', selectedAlerts.alerts![0].sourceUrl!);
       await expect(water(page).getByText('Suitable', { exact: true })).toBeVisible();
     } else {

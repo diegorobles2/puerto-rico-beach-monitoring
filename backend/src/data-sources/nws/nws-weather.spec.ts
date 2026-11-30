@@ -9,6 +9,11 @@ const payload = () => JSON.parse(readFileSync(join(__dirname, 'fixtures/weather-
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 describe('NWS weather normalization and exact-point mapping', () => {
+  it.each([true, false])('preserves the NWS day/night indicator: %s', isDaytime => {
+    const data = payload();
+    for (const period of data.properties.periods) period.isDaytime = isDaytime;
+    expect(mapNwsWeather(data, url, now).isDaytime).toBe(isDaytime);
+  });
   beforeEach(() => jest.useFakeTimers().setSystemTime(new Date(now)));
   afterEach(() => jest.useRealTimers());
 
