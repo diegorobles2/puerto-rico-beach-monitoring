@@ -10,11 +10,13 @@ export function isAuthConfigured(): boolean {
   } catch { return false; }
 }
 
-function auth() {
+export function getSupabaseClient(): SupabaseClient {
   if (!isAuthConfigured()) throw new Error('Account access is not configured. You can still browse beaches.');
   client ??= createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
-  return client.auth;
+  return client;
 }
+
+function auth() { return getSupabaseClient().auth; }
 
 export async function login(email: string, password: string): Promise<void> {
   const { error } = await auth().signInWithPassword({ email: email.trim(), password });
@@ -30,6 +32,12 @@ export async function register(email: string, password: string): Promise<boolean
 export async function logout(): Promise<void> {
   const { error } = await auth().signOut({ scope: 'local' });
   if (error) throw new Error('Unable to log out. Please try again.');
+}
+
+export async function getAccessToken(): Promise<string> {
+  const { data, error } = await auth().getSession();
+  if (error || !data.session?.access_token) throw new Error('Please log in again before posting.');
+  return data.session.access_token;
 }
 
 export function observeSession(listener: (session: Session | null, error?: string) => void): () => void {

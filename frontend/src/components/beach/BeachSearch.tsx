@@ -1,7 +1,9 @@
 import type { GeolocationStatus } from '../../hooks/useGeolocation';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { Alert, AlertDescription } from '../ui/alert';
 import { LocateFixed, MapPin, Search } from 'lucide-react';
 
 const LOCATION_MESSAGES: Partial<Record<GeolocationStatus, string>> = {
@@ -64,16 +66,18 @@ export function BeachSearch({
               <SelectValue>{municipality || 'Municipality'}</SelectValue>
             </SelectTrigger>
             <SelectContent>
+              <SelectGroup>
               <SelectItem value="all" data-value="">All municipalities</SelectItem>
               {municipalities.map((name) => (
                 <SelectItem key={name} value={name} data-value={name}>
                   {name}
                 </SelectItem>
               ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </div>
-        {onRequestLocation ? (
+        {onRequestLocation ? <TooltipProvider delayDuration={250}><Tooltip><TooltipTrigger asChild>{
           locationStatus === 'success' && onClearLocation ? (
             <Button type="button" onClick={onClearLocation} variant="ghost" size="sm" className="nearby-button">
               <LocateFixed aria-hidden="true" />
@@ -85,7 +89,6 @@ export function BeachSearch({
               onClick={onRequestLocation}
               disabled={locationStatus === 'locating'}
               aria-label="Sort by nearest to me"
-              title="Sort by nearest to me"
               variant="ghost"
               size="sm"
               className="nearby-button"
@@ -93,7 +96,7 @@ export function BeachSearch({
               <LocateFixed aria-hidden="true" />
             </Button>
           )
-        ) : null}
+        }</TooltipTrigger><TooltipContent>{locationStatus === 'success' ? 'Stop using my location' : 'Sort by nearest to me'}</TooltipContent></Tooltip></TooltipProvider> : null}
       </div>
       <div className="search-meta">
         <p aria-live="polite" className="result-count">
@@ -116,9 +119,9 @@ export function BeachSearch({
       </div>
 
       {locationMessage ? (
-        <p role="status" className="text-sm text-slate-700">
+        <Alert role="status" variant={locationStatus === 'success' || locationStatus === 'locating' ? 'plain' : 'warning'}><AlertDescription>
           {locationMessage}
-        </p>
+        </AlertDescription></Alert>
       ) : null}
     </section>
   );

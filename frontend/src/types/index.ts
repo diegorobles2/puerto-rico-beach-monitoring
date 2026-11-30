@@ -88,11 +88,12 @@ export interface BeachAlert {
 }
 
 export interface CommunityReport {
-  id: string;
-  beachId: string;
-  summary: string;
-  createdAt: string;
+  id: string; beachId: string; category: 'conditions' | 'crowds' | 'cleanliness' | 'parking' | 'access';
+  message: string; createdAt: string;
+  author: { userId: string; username: string; avatarUrl: string | null };
 }
+export interface CommunityReportPage { items: CommunityReport[]; nextCursor: string | null }
+
 
 export interface WeatherForecast {
   isDaytime?: boolean;

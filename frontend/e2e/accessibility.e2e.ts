@@ -52,7 +52,8 @@ test.describe('axe scans', () => {
     for (const name of ['Municipality', 'Select beach']) {
       await page.getByRole('combobox', { name, exact: true }).click();
       await expect(page.getByRole('listbox')).toBeVisible();
-      await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      const surface = name === 'Select beach' ? page.locator('.beach-picker-popover') : page.getByRole('listbox');
+      await expect(surface).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(page.locator('#root')).toHaveAttribute('inert', '');
       await expectNoAxeViolations(page);
       await page.screenshot({ path: test.info().outputPath(`${name === 'Municipality' ? 'municipality' : 'beach'}-dropdown.png`) });
@@ -120,9 +121,10 @@ test.describe('keyboard access', () => {
     await tabUntil(page, selection(page));
     await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('listbox')).toBeVisible();
-    await expect(page.getByRole('option').and(page.locator('[data-value="1"]'))).toBeFocused();
+    const search = page.getByRole('combobox', { name: 'Search beaches in list' });
+    await expect(search).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toBeFocused();
+    await expect(page.getByRole('option').and(page.locator(`[data-value="${selectedBeach.id}"]`))).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
     await expect(selection(page)).toHaveAttribute('data-value', String(selectedBeach.id));
     await expect(page.getByRole('heading', { level: 2, name: selectedBeach.name, exact: true })).toBeVisible();
