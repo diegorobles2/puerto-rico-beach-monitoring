@@ -5,6 +5,7 @@ on:
     paths:
       - 'project-site/**'
       - 'scripts/check-final-evidence.mjs'
+      - 'scripts/check-final-evidence.test.mjs'
       - 'frontend/**'
       - 'backend/**'
       - 'docs/**'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'project-site/**'
       - 'scripts/check-final-evidence.mjs'
+      - 'scripts/check-final-evidence.test.mjs'
       - 'frontend/**'
       - 'backend/**'
       - 'docs/**'
@@ -51,7 +53,9 @@ jobs:
       - run: npm run test:evidence
       - run: npm run validate:evidence
       - name: Verify retained fidelity and performance evidence
-        run: node ../scripts/check-final-evidence.mjs
+        run: |
+          node --test ../scripts/check-final-evidence.test.mjs
+          node ../scripts/check-final-evidence.mjs
       - run: npm run build
       - name: Upload production website
         uses: actions/upload-artifact@v7
