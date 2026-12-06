@@ -1,0 +1,86 @@
+{
+  "verifiedAt": "2026-12-06T20:13:20.416206+00:00",
+  "node": "v22.23.5",
+  "verifierPython": "3.13.3",
+  "baseCommit": "9442d96af75e57c47ec166daac791bde34b63d63",
+  "branch": "issue-84-continuous-ingestion-evidence",
+  "revisionScope": "Base commit plus local non-owner example, test and documentation changes; recorded history does not identify its deployment revision.",
+  "windowsVerified": 2,
+  "retainedRowsAcrossOverlappingSnapshots": 792,
+  "checks": [
+    "Read-only state",
+    "168-hour boundaries",
+    "Independent raw-row counts and slot coverage",
+    "Success percentages and durations",
+    "Latest timestamps",
+    "CSV/JSON agreement",
+    "52 passing deterministic tests"
+  ],
+  "testCommand": {
+    "cwd": "backend",
+    "command": "node node_modules/jest/bin/jest.js ingestion.scheduler.spec.ts source-health-metrics.spec.ts export-source-health.spec.ts --runInBand --json --outputFile ../docs/testing/source-health-evidence/2026-12-06/scheduler-metrics-tests.json",
+    "exitCode": 0
+  },
+  "collectionMethod": "Node 22 with ts-node/register, stdin collector loading existing knexfile and queryMetrics/formatMetrics inside explicitly read-only repeatable-read transactions; see README for SQL and equivalent exporter commands.",
+  "verificationMethod": "Independent Python stdin assertions over retained JSON/CSV, counts, durations, dates and fixed-slot denominators.",
+  "artifacts": [
+    {
+      "path": "metrics.json",
+      "sha256": "4d4395915e70e7b559943bca56b8432df73f624868c0a27f309a038a35298d10"
+    },
+    {
+      "path": "metrics.csv",
+      "sha256": "ded93b2d020e1d32c82d7df5eee3212c5b6168ed21443515c2140a788b582d44"
+    },
+    {
+      "path": "observed-history.json",
+      "sha256": "a88d340c432acc7b50f6a566e3ecfc715cae8cba9f4083b3ec6d29b31f745037"
+    },
+    {
+      "path": "diagnostics.json",
+      "sha256": "17acbd63fad04f784e666d242356b286935036a2f7ab5708a2da961d231b488f"
+    },
+    {
+      "path": "latest-complete-week/metrics.json",
+      "sha256": "c3b9c5b2790173afda0252a155b81af43a8ad33e408c6b7030088df982d00edf"
+    },
+    {
+      "path": "latest-complete-week/metrics.csv",
+      "sha256": "dc7b8b93777009fc8a6b775e8847446ea4461d18df2b76c1eddb8a5fcd26601e"
+    },
+    {
+      "path": "latest-complete-week/observed-history.json",
+      "sha256": "7aca4eaabab1bada8218e938f361ce82e088e5fd773e8700afc9abb4bc0290e2"
+    },
+    {
+      "path": "latest-complete-week/diagnostics.json",
+      "sha256": "ca7c79c3260cac41315069139386d06adff2a6ff508fcefdd442edca290a3071"
+    },
+    {
+      "path": "scheduler-metrics-tests.json",
+      "sha256": "70733c24e8aab0116b6c443916060824b5cef4ff160026defbc335688e1d2507"
+    },
+    {
+      "path": "live-source-health.json",
+      "sha256": "9920c595672868fb65e04d499349f3c4464a2a69da0cf1cb9b021ddaf3da7c17"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "backend/src/ingestion/ingestion.scheduler.ts",
+      "sha256": "dccc14b6abeff9940219c55e7b58d69f9999cbdafb71ad3b5d359b38f1823a36"
+    },
+    {
+      "path": "backend/src/ingestion/ingestion.scheduler.spec.ts",
+      "sha256": "3c37d041d9e9f96ca553f4b08756157a05f02e12d28a34f4ce320c743a18847d"
+    },
+    {
+      "path": "backend/src/source-health/source-health-metrics.ts",
+      "sha256": "0dcf74c5f3a664026c66d920475f7e83f85fa5c2f1c7bc127e22ebece0460db8"
+    },
+    {
+      "path": "backend/.env.example",
+      "sha256": "47e43a94f015474cc204fdebf2ae4c7f4b6a5fabd59c7e39954c6258fd336645"
+    }
+  ]
+}
