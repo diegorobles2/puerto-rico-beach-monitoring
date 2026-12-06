@@ -1,2 +1,3 @@
 # Preserve captured bytes, including original line endings and log spacing.
 project-site/public/evidence/** -text -whitespace
+docs/testing/source-health-evidence/2026-12-06/** -text -whitespace
