@@ -113,45 +113,7 @@ manual imports. Sleeping/free-tier hosts cannot guarantee this refresh schedule.
 
 Issue #33 can build the provider-specific operational runbook on this baseline.
 
-## Continuously running scheduler owner (#84)
-
-The selected approach is the existing backend on the owner's already-upgraded
-paid Render instance. This reuses the startup and interval scheduler; no new
-paid service, traffic keepalive, external cron, or public ingestion endpoint is
-introduced. This section records the chosen setup, not a new hosting purchase.
-
-- Designate exactly **one scheduler-enabled backend process** for the shared
-  database. On that Render service set `NWS_SCHEDULER_ENABLED=true` and
-  `DRNA_SCHEDULER_ENABLED=true`. Keep any local backend or additional replicas
-  using that database set to `false` for both; the example environment now defaults
-  to that non-owner setup. Existing `.env` files are not changed automatically.
-- Apply flag changes by restarting/redeploying the affected process. Existing
-  timers do not stop merely because an environment file was edited. The web API
-  remains usable with both background schedulers disabled.
-- Keep `DATABASE_URL` and other backend secrets in Render's environment settings;
-  do not put them in frontend variables, source files or evidence. Local fixture
-  and database integration tests must use isolated databases.
-- NWS starts immediately and every 30 minutes; DRNA starts immediately and every
-  six hours. A source failure is recorded honestly and retried at its next
-  interval; last-known records remain available. The sources have separate
-  in-process overlap guards and shutdown clears their timers. These guards are
-  **not distributed locks**: do not enable a second owner or autoscaled replicas
-  without adding cross-process coordination first.
-- During maintenance, disable the old owner's flags and stop its process before
-  enabling a replacement. Do not leave external cron and web scheduling enabled
-  together. Never backfill history or repeatedly restart to fill missing slots.
-- After recovery verify readiness, scheduler startup logs and `/health/sources`,
-  then inspect real scheduled-run history. A successful health response is not a
-  seven-day reliability measurement. Distinguish deployment downtime, failed
-  refreshes, missing history, and publication/sample age when investigating gaps.
-
-The [December 6 read-only assessment](testing/source-health-evidence/2026-12-06/README.md)
-retains both the initial post-upgrade week (with a gap) and the latest complete
-week (100% slot coverage). Source history does not identify the executing host or
-deploy commit, so it cannot independently certify Render-only ownership,
-request-free execution, platform uptime, or a full week of one release.
-
-## Earlier Docker rehearsal verification
+## Implementation verification
 
 Issue #45 was checked with Node 22 container builds and a disposable Compose project
 using the already-cached PostgreSQL 14 image (not the default PostgreSQL 16): both
