@@ -25,4 +25,9 @@ export class ReportsController {
   async remove(@Param('beachId', BeachIdPipe) beachId: number, @Param('reportId', ReportIdPipe) reportId: string, @Req() request: AuthenticatedRequest): Promise<void> {
     await this.service.remove(beachId, reportId, request.authUser.id);
   }
+  @Post(':beachId/:reportId/flags') @HttpCode(204) @UseGuards(AuthGuard) @ApiBearerAuth()
+  @ApiOperation({ summary: 'Privately flag a community observation for team review' })
+  async flag(@Param('beachId', BeachIdPipe) beachId: number, @Param('reportId', ReportIdPipe) reportId: string, @Req() request: AuthenticatedRequest, @Body() body: unknown): Promise<void> {
+    await this.service.flag(beachId, reportId, request.authUser.id, body);
+  }
 }

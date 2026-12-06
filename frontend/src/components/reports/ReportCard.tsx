@@ -8,9 +8,10 @@ import { Alert, AlertDescription } from '../ui/alert';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 import { REPORT_CATEGORIES } from './ReportConditionForm';
+import { ReportComplaint } from './ReportComplaint';
 
 // One community report. Its author (as verified by the server) can delete it after confirming.
-export function ReportCard({ report, own, onDeleted }: { report: CommunityReport; own: boolean; onDeleted: (id: string) => void }) {
+export function ReportCard({ report, own, signedIn, onDeleted }: { report: CommunityReport; own: boolean; signedIn: boolean; onDeleted: (id: string) => void }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -49,5 +50,6 @@ export function ReportCard({ report, own, onDeleted }: { report: CommunityReport
       </div>}
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     </div>}
+    {!own && <ReportComplaint beachId={report.beachId} reportId={report.id} signedIn={signedIn} />}
   </article>;
 }

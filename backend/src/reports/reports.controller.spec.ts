@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { AuthService } from '../auth/auth.service';
 import { AuthGuard } from '../auth/auth.guard';
 import { ReportsController } from './reports.controller';
-import { ReportsService, validateReport } from './reports.service';
+import { ReportsService, validateFlag, validateReport } from './reports.service';
 
 describe('Reports HTTP boundary', () => {
   let app: INestApplication;
@@ -13,10 +13,11 @@ describe('Reports HTTP boundary', () => {
   const list = jest.fn();
   const create = jest.fn();
   const remove = jest.fn();
+  const flag = jest.fn();
   beforeAll(async () => {
     const module = await Test.createTestingModule({ controllers: [ReportsController], providers: [AuthGuard,
       { provide: AuthService, useValue: { verifyToken: verify } },
-      { provide: ReportsService, useValue: { findAll: list, create, remove } },
+      { provide: ReportsService, useValue: { findAll: list, create, remove, flag } },
     ] }).compile();
     app = module.createNestApplication();
     await app.listen(0, '127.0.0.1'); url = await app.getUrl();
@@ -28,8 +29,23 @@ describe('Reports HTTP boundary', () => {
     list.mockResolvedValue({ items: [], nextCursor: null });
     create.mockImplementation((beachId: number, authorId: string, body: unknown) => ({ beachId, authorId, ...validateReport(body) }));
     remove.mockResolvedValue(undefined);
+    flag.mockImplementation((_beach: number, _report: string, _reporter: string, body: unknown) => { validateFlag(body); });
   });
   const del = (path: string, authorization?: string) => fetch(`${url}/reports/${path}`, { method: 'DELETE', headers: authorization ? { Authorization: authorization } : {} });
+  const complain = (body: unknown, authorization?: string) => fetch(`${url}/reports/1/101/flags`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(authorization ? { Authorization: authorization } : {}) }, body: JSON.stringify(body) });
+  it.each([undefined, 'Bearer expired'])('rejects unauthenticated complaint: %s', async authorization => {
+    expect((await complain({ reason: 'spam' }, authorization)).status).toBe(401);
+    expect(flag).not.toHaveBeenCalled();
+  });
+  it('accepts a private complaint using only the verified reporter identity', async () => {
+    const response = await complain({ reason: 'spam' }, 'Bearer valid-fixture');
+    expect(response.status).toBe(204);
+    expect(await response.text()).toBe('');
+    expect(flag).toHaveBeenCalledWith(1, '101', author, { reason: 'spam' });
+  });
+  it.each([null, [], {}, { reason: 'bad' }, { reason: 'spam', reporterId: 'forged' }])('rejects malformed complaint %p', async body => {
+    expect((await complain(body, 'Bearer valid-fixture')).status).toBe(400);
+  });
   it('allows public reads scoped to a validated beach', async () => {
     const response = await fetch(`${url}/reports/1`);
     expect(response.status).toBe(200);

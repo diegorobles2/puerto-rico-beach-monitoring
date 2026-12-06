@@ -3,6 +3,7 @@ import { up, down } from './migrations/20261129220000_add_user_profiles';
 import { up as publishProfiles, down as unpublishProfiles } from './migrations/20261129230000_publish_report_author_profiles';
 import { up as createReports } from './migrations/20261129233000_add_community_reports';
 import { up as addReportDeletion, down as removeReportDeletion } from './migrations/20261130120000_add_report_deletion';
+import { up as addReportFlags, down as removeReportFlags } from './migrations/20261206120000_add_report_flags';
 import { ReportsService } from '../reports/reports.service';
 
 const connection = process.env.NWS_MIGRATION_TEST_DATABASE_URL;
@@ -148,7 +149,37 @@ const file = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png';
       await trx('user_profiles').insert([{ user_id: alice, username: 'alice', avatar_path: `${alice}/${file}` }, { user_id: bob, username: 'bob' }]);
       await createReports(trx);
       await addReportDeletion(trx);
+      await addReportFlags(trx);
       reports = new ReportsService(trx);
+    });
+    it('stores a private complaint, deduplicates retries and keeps the report visible', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await reports.flag(1, report.id, bob, { reason: 'spam' });
+      await reports.flag(1, report.id, bob, { reason: 'spam' });
+      const flags = await trx('community_report_flags').select('*');
+      expect(flags).toHaveLength(1);
+      expect(flags[0]).toMatchObject({ reporter_id: bob, reason: 'spam', reviewed_at: null });
+      expect((await reports.findAll(1)).items).toHaveLength(1);
+      await asUser(alice);
+      await expect(trx.transaction(sp => sp('community_report_flags').select('*'))).rejects.toMatchObject({ code: '42501' });
+      await expect(trx.transaction(sp => sp('community_report_flags').insert({ report_id: report.id, reporter_id: alice, reason: 'spam' }))).rejects.toMatchObject({ code: '42501' });
+    });
+    it('rejects self-reporting, invalid identity fields, missing, other-beach and deleted posts', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      await expect(reports.flag(1, report.id, alice, { reason: 'spam' })).rejects.toMatchObject({ status: 403 });
+      await expect(reports.flag(1, report.id, bob, { reason: 'spam', reporterId: alice })).rejects.toMatchObject({ status: 400 });
+      await expect(reports.flag(2, report.id, bob, { reason: 'spam' })).rejects.toMatchObject({ status: 404 });
+      await expect(reports.flag(1, '99999', bob, { reason: 'spam' })).rejects.toMatchObject({ status: 404 });
+      await reports.remove(1, report.id, alice);
+      await expect(reports.flag(1, report.id, bob, { reason: 'spam' })).rejects.toMatchObject({ status: 404 });
+    });
+    it('limits complaints across posts and supports migration rollback', async () => {
+      const report = await reports.create(1, alice, { category: 'parking', message: 'Parking is nearly full today.' });
+      const [other] = await trx('community_reports').insert({ beach_id: 1, author_id: alice, category: 'crowds', message: 'Another observation at the beach.' }).returning('id');
+      await reports.flag(1, report.id, bob, { reason: 'spam' });
+      await expect(reports.flag(1, String(other.id), bob, { reason: 'harassment' })).rejects.toMatchObject({ status: 429 });
+      await removeReportFlags(trx);
+      expect(await trx.schema.hasTable('community_report_flags')).toBe(false);
     });
     it('persists a report with its verified author identity and selected beach', async () => {
       const result = await reports.create(1, alice, { category: 'parking', message: '  Parking is nearly full today.  ' });

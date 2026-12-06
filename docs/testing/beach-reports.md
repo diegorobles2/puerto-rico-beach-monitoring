@@ -25,7 +25,11 @@ guarantees. The notice remains visible above the feed and posting form.
   announces "Your report was deleted.", and returns focus to the + button. A
   failed deletion keeps the report and shows a safe error message; an already
   deleted report (404) is treated as deleted.
-- Editing reports, moderation/flagging, admin tools, report attachments, and
+- Signed-in visitors can use **Report** on another author's post and choose a
+  reason: harassment, spam, personal information, misleading safety claims, or
+  another concern. Guests are prompted to log in. Failed submissions retain the
+  selected reason; success confirms the complaint without hiding the post.
+- Editing reports, an in-app moderation dashboard, admin tools, report attachments, and
   notifications are not implemented (#50 excludes edit/admin functionality).
 
 ## API and persistence
@@ -70,31 +74,83 @@ reports were inserted by migration verification.
 
 Author deletion is added by
 `backend/src/database/migrations/20261130120000_add_report_deletion.ts`, which
-also skips when `community_reports` does not exist. It has **not** been applied to
-the hosted Supabase project yet. Its rollback hard-deletes content-free rows
+also skips when `community_reports` does not exist. It was applied to the
+configured hosted Supabase project on December 6, 2026. Its rollback hard-deletes content-free rows
 before restoring the original constraints.
 
-## Moderation and retention policy (proposal, needs team approval)
+## Moderation and retention policy (partially decided)
 
-#50 requires this policy before public release. The following is a proposal for
-the team to approve or change; it is not yet in force.
+#50 requires this policy before public release. On December 6, 2026, Diego
+confirmed that the whole team shares responsibility for reviewing complaints
+and removing inappropriate reports. The remaining proposed rules and retention
+period still need approval. The complaint channel was selected on December 6: the in-app
+**Report** button sends private flags to the team's database review queue.
 
 - **Content rules:** observations about the selected beach only. No personal
   information about others, harassment, advertising, or claims that a beach is
   officially safe or unsafe.
 - **Author deletion:** available now. Text is removed immediately; the
   content-free row keeps category, author, beach, and timestamps for abuse limits.
-- **Moderation:** until a reporting/flagging feature exists, the team removes
-  rule-breaking reports through the database. No admin UI is planned in #50.
+- **Moderation responsibility (confirmed):** all team members share responsibility
+  for reviewing complaints and removing inappropriate reports. Until a
+  moderation dashboard exists, authorized team members review private flags and
+  remove rule-breaking reports through the database. No admin UI is planned in #50.
 - **Retention:** live reports are kept until their author deletes them or the team
   removes them. Proposed: purge content-free deleted rows after 30 days, and
   delete a user's reports when their account is deleted (already enforced:
   `auth.users` → `user_profiles` → `community_reports` cascade on delete).
-- **Before public release:** agree on these rules, publish them near the posting
-  form, and decide who on the team handles removal requests.
+- **Before public release:** approve the remaining content and retention rules,
+  apply the required migrations, and publish the policy near the posting form.
+
+### Private complaints and team review
+
+`POST /reports/:beachId/:reportId/flags` requires a verified Bearer token and
+accepts only `{ reason }`. The server derives the reporter identity. Successful
+and duplicate submissions return 204. Missing/deleted/other-beach posts return
+404; reporting your own post returns 403. One complaint per reporter/post is
+stored; new complaints across posts are limited to one per minute, serialized
+per reporter. A complaint does not automatically remove or change the post.
+
+The new Knex migration `20261206120000_add_report_flags.ts` creates
+`community_report_flags` with a reason, private reporter UUID, timestamps and
+nullable `reviewed_at`. It stores no copied post text. RLS is enabled and all
+public/anonymous/authenticated Data API privileges are revoked: visitors cannot
+read complaints or bypass backend validation by writing directly. Only
+authorized backend/database access can handle the queue. The migration is not
+applied automatically by the app. It was explicitly applied to the configured
+hosted Supabase project on December 6, 2026, alongside the deletion migration
+(Knex batch 12). Verification confirmed `deleted_at`, the complaint table and its
+enabled RLS, a successful reports query, and an unchanged report-row count. No
+sample reports or complaints were inserted during that verification.
+
+Authorized team members can review pending complaints through the Supabase SQL
+Editor or equivalent privileged database access:
+
+```sql
+select f.id as complaint_id, f.report_id, f.reason, f.created_at,
+       r.beach_id, r.category, r.message, r.deleted_at
+from public.community_report_flags f
+join public.community_reports r on r.id = f.report_id
+where f.reviewed_at is null
+order by f.created_at, f.id
+limit 100;
+```
+
+Review the post and decide whether it violates the approved policy. To remove
+it, set the report's `message = null` and `deleted_at = now()` using its exact
+ID, as the author-delete workflow does. Mark the reviewed complaint's
+`reviewed_at` in the same transaction after resolving it. A dismissed complaint
+only needs its review timestamp; leave the post unchanged. Never use a reporter's
+credentials or share database/service secrets with public clients. Review is
+manual: this change does not send email notifications or grant moderator access
+to ordinary app accounts. Complaint retention still needs a team decision.
 
 ## Verification
 
+- Complaint coverage includes private database permissions, validated/verified
+  reporter identity, retry deduplication, cross-post cooldowns, self/deleted-post
+  rejection, rollback, guest login guidance, mobile form accessibility, and
+  submission errors without removal of the underlying report.
 - `backend/src/reports/reports.controller.spec.ts` checks real Nest HTTP routing,
   public reads, beach validation, missing/expired credentials, verified author
   assignment, impersonation-field rejection, and content validation. For

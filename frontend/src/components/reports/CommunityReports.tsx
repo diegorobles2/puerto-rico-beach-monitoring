@@ -59,7 +59,7 @@ export function CommunityReports({ beachId, signedIn, userId, hasProfile }: { be
     {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
     {!loading && !error && !items.length && <p>No reports for this beach yet. Be the first to share an observation.</p>}
     <ol className="report-list">{items.map(report => <li key={report.id}>
-      <ReportCard report={report} own={signedIn && !!userId && report.author.userId === userId} onDeleted={id => {
+      <ReportCard report={report} own={signedIn && !!userId && report.author.userId === userId} signedIn={signedIn} onDeleted={id => {
         setItems(previous => previous.filter(item => item.id !== id));
         setPostedMessage('Your report was deleted.');
         requestAnimationFrame(() => composeButton.current?.focus());

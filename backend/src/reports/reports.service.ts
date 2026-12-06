@@ -4,6 +4,15 @@ import { DATABASE } from '../database/database.module';
 import type { CommunityReport } from '../types/domain';
 export const REPORT_CATEGORIES = ['conditions', 'crowds', 'cleanliness', 'parking', 'access'] as const;
 export type ReportCategory = typeof REPORT_CATEGORIES[number];
+export const REPORT_FLAG_REASONS = ['harassment', 'spam', 'personal-information', 'misleading-safety', 'other'] as const;
+export function validateFlag(input: unknown): typeof REPORT_FLAG_REASONS[number] {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new BadRequestException('Choose a reporting reason.');
+  const body = input as Record<string, unknown>;
+  if (Object.keys(body).some(key => key !== 'reason') || !REPORT_FLAG_REASONS.includes(body.reason as typeof REPORT_FLAG_REASONS[number])) {
+    throw new BadRequestException('Choose a reporting reason.');
+  }
+  return body.reason as typeof REPORT_FLAG_REASONS[number];
+}
 export function validateReport(input: unknown): { category: ReportCategory; message: string } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new BadRequestException('A report is required.');
   const body = input as Record<string, unknown>;
@@ -77,5 +86,21 @@ export class ReportsService {
     if (deleted) return;
     if (!await live().first('id')) throw new NotFoundException('Report not found.');
     throw new ForbiddenException('You can only delete your own reports.');
+  }
+  async flag(beachId: number, reportId: string, reporterId: string, input: unknown): Promise<void> {
+    if (!isReportId(reportId)) throw new BadRequestException('Invalid report identifier.');
+    const reason = validateFlag(input);
+    await this.db.transaction(async trx => {
+      await trx.raw('select pg_advisory_xact_lock(hashtextextended(?, 0))', [reporterId]);
+      const report = await trx('community_reports').where({ id: reportId, beach_id: beachId }).whereNull('deleted_at').forShare().first('author_id');
+      if (!report) throw new NotFoundException('Report not found.');
+      if (report.author_id === reporterId) throw new ForbiddenException('You can delete your own report instead.');
+      // Retrying a submitted complaint must not create another queue entry.
+      if (await trx('community_report_flags').where({ report_id: reportId, reporter_id: reporterId }).first('id')) return;
+      if (await trx('community_report_flags').where({ reporter_id: reporterId }).where('created_at', '>', trx.raw("now() - interval '1 minute'")).first('id')) {
+        throw new HttpException('Please wait one minute before reporting another post.', HttpStatus.TOO_MANY_REQUESTS);
+      }
+      await trx('community_report_flags').insert({ report_id: reportId, reporter_id: reporterId, reason });
+    });
   }
 }

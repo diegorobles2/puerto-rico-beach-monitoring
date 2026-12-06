@@ -47,3 +47,16 @@ export async function deleteReport(beachId: string, reportId: string): Promise<v
   if (response.status === 403) throw new Error('You can only delete your own reports.');
   throw new Error('Your report could not be deleted. Please try again.');
 }
+export async function flagReport(beachId: string, reportId: string, reason: string): Promise<void> {
+  const token = await getAccessToken();
+  const response = await fetch(`${apiUrl}/reports/${encodeURIComponent(beachId)}/${encodeURIComponent(reportId)}/flags`, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
+  });
+  if (response.ok) return;
+  if (response.status === 401) throw new Error('Please log in again before reporting.');
+  if (response.status === 403) throw new Error('You can delete your own report instead.');
+  if (response.status === 404) throw new Error('This post is no longer available.');
+  if (response.status === 400) throw new Error('Choose a reporting reason.');
+  if (response.status === 429) throw new Error('Please wait one minute before reporting another post.');
+  throw new Error('Your complaint could not be sent. Please try again.');
+}
