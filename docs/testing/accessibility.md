@@ -35,25 +35,46 @@ Run only this suite: `npx playwright test e2e/accessibility.e2e.ts` from `fronte
 
 **Beach marker target size (WCAG 2.5.8).** At island zoom, nearby beaches overlap, so markers can be closer than 24px apart. 2.5.8 exempts targets whose function is available through an equivalent control that meets the requirement. The 44px "Select beach" list offers every visible beach, and the map's help text points to it. Only the `target-size` rule is relaxed, and only for `.beach-marker`; every other rule still runs on the markers.
 
-## Manual checks (to be completed by a reviewer)
+## Manual checks (reviewer-reported results)
 
-Record the date, browser and version, device/OS, assistive technology (when applicable), and result for each item. Leave an item unchecked until it has been performed and its evidence recorded.
+Record the date, browser and version, device/OS, assistive technology (when applicable), and result for each item. Checked items below record Diego's confirmation of completion, not an independent automated or device-level reproduction. See the December 9 record for the available evidence and missing environment details.
 
-The November 17 entry below reports a manual pass, but does not identify the screen reader, phone devices, or results for individual checks. These checks remain pending evidence verification; this does not establish that they failed or were never performed. Automated Chromium checks do not verify screen-reader behavior or real-phone usability.
+The November 17 entry below reports a manual pass, but does not identify the screen reader, phone devices, or results for individual checks. It remains a limited historical record. The subsequent December 9 confirmation is recorded separately rather than backdating or expanding that earlier evidence. Automated Chromium checks do not verify screen-reader behavior or real-device usability.
 
-- [ ] Screen reader (NVDA + Firefox or VoiceOver + Safari): search, filter, select a beach from the list and from a marker, then hear each card's status, stale warnings, and source links.
-- [ ] Screen reader announces loading, error, and "No beaches match your search" status messages without moving focus.
-- [ ] 200% browser zoom and 400% zoom at 1280px width: no loss of content or functionality, no two-direction scrolling for text.
-- [ ] Windows High Contrast / forced-colors mode: focus ring, markers, and status badges remain visible.
-- [ ] Real phone (iOS Safari and Android Chrome): controls are easy to tap, the map pans without trapping page scroll, and the on-screen keyboard does not hide the search box.
-- [ ] Status meaning never depends on color alone (water quality, ocean risk, alerts, weather).
-- [ ] Reduced motion: no essential information relies on animation.
+- [x] Screen-reader navigation: search, filter, select from list/markers, and hear statuses, stale warnings and source links. Reviewer reports pass; screen-reader/browser combination and versions not supplied.
+- [x] Screen-reader announcements: loading, error and no-results messages without unexpected focus movement. Reviewer reports pass.
+- [x] Actual 200%/400% browser zoom at the checklist's 1280px baseline. Reviewer confirms the listed check passed; browser/version and measurements not supplied.
+- [x] Windows High Contrast / forced-colors: visible focus, markers and badges. Reviewer reports pass; OS/browser versions and captures not supplied.
+- [x] Physical-device interaction: controls, map/page scrolling and on-screen keyboard. Reviewer reports pass on an iPhone 13 Pro using Safari and a Lenovo Legion Tab 3 using Chrome; this does not establish a separate Android-phone test.
+- [x] Status meaning without color alone for water quality, ocean risk, alerts and weather. Reviewer reports pass.
+- [x] Reduced-motion behavior during interaction. Reviewer reports pass.
 
 |   Date   |     Reviewer    |  Browser / device  |     Result / notes     |
 |   ---    |       ---       |         ---        |           ---          |
 | 11/17/26 | Christian Perez | Fire Fox Developer; version, device/OS, screen reader, and phone details not recorded | Original result: "All manual checks pass." Per-check evidence pending; not a verified pass for the checklist above. |
 
+## Manual verification reported by Diego: December 9, 2026 (#80)
+
+**Recorded:** December 9, 2026, America/La_Paz (UTC−04). The exact test date/time was not supplied; this is the documentation date, not an invented execution timestamp.
+
+Diego reported running the website on his **iPhone 13 Pro using Safari** and **Lenovo Legion Tab 3 using Chrome**, with no problems observed. After the remaining screen-reader, zoom, High Contrast, non-color and reduced-motion checks were explicitly listed, he confirmed that he had verified those as well and that they looked good. The checklist above records these as **reviewer-reported passes**. No new automated tests, device sessions or screenshots were produced by the documenting agent.
+
+| Check group | Reported outcome | Evidence and scope |
+| --- | --- | --- |
+| Screen-reader navigation and announcements | PASS — Diego's confirmation | Confirmation covers the listed remaining checks; assistive technology, browser and versions were not identified. |
+| 200%/400% zoom | PASS — Diego's confirmation | No viewport measurements or screenshots supplied. |
+| High Contrast / forced colors | PASS — Diego's confirmation | No desktop OS/browser details or captures supplied. |
+| Physical-device controls, map scrolling and keyboard | PASS — Diego's confirmation | iPhone 13 Pro with Safari; Lenovo Legion Tab 3 with Chrome. OS and browser versions were not supplied. |
+| Text/non-color status meaning | PASS — Diego's confirmation | No issue reported; no per-state captures supplied. |
+| Reduced motion during interaction | PASS — Diego's confirmation | No issue reported; exact preference/browser setup not supplied. |
+
+**Result:** The owner reports completing the manual checks without finding a problem. This is human verification evidence, distinct from the existing synthetic Chromium/axe results. It is not a ten-person usability study and does not complete #79 or certify full WCAG 2.2 AA conformance.
+
+**Evidence limits:** The exact tested URL, deployed application revision, OS/browser/screen-reader versions, execution timestamps and screenshots are **NOT VERIFIED** from the supplied account. Device models and mobile browsers are recorded above; the desktop and assistive-technology environments were not identified. Do not substitute the current Git branch commit for the unrecorded tested deployment. Add those details if available to make #80's device-specific record reproducible; the absence of those details does not turn the reported passes into failures. Issue closure remains a team review decision; this documentation change does not close it automatically.
+
 ## Browser-assisted review: November 21, 2026
+
+This section preserves what was and was not checked in the November 21 session. Its pending/manual wording describes that historical session, not a withdrawal of Diego's later reported results above.
 
 Inspected genuine local screenshots from branch `issue-43-accessibility`, using the existing synthetic fixtures (Beach 02). Capture: **2026-11-21 21:27:19 UTC / 17:27:19 America/La_Paz**. Environment: Windows, headless Chromium **159.0.8154.6**, Playwright, local production build and preview. No production data was changed. Map tiles are blank fixture images, not evidence of live map imagery.
 
