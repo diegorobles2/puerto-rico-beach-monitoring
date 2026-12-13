@@ -1,0 +1,10 @@
+metric,numerator,denominator,value,interpretation
+participant_count,11,10,count,Minimum evaluator count
+reported_beach_discovery,11,11,100.00,Self-reported
+discovery_search_or_filters,8,11,72.73,Self-reported
+discovery_map,3,11,27.27,Self-reported
+correct_agency_identification,9,11,81.82,Question 5.1
+correct_unknown_stale_interpretation,8,11,72.73,Question 6.2
+selected_high_ocean_risk_over_clean_water,5,11,45.45,Question 4.1; selected answer only
+clarity_at_least_4,9,11,81.82,Question 7.1
+mean_clarity_rating,48,11,4.36,Mean on 1-5 scale

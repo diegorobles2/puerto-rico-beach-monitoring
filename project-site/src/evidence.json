@@ -51,13 +51,29 @@
     "id": "O4",
     "title": "Usability and accessibility",
     "status": "partial",
-    "statusLabel": "Partially verified · Human usability results pending",
-    "summary": "The repository documents synthetic usability checks, automated accessibility coverage, and limited browser-assisted visual checks. Screen-reader, real-phone, actual browser-zoom, and other manual accessibility checks remain pending or inconclusive. Human usability task scores are pending.",
+    "statusLabel": "Partially verified · Human evaluation conducted",
+    "summary": "Automated accessibility checks passed, and manual accessibility checks have reviewer-reported passes. A questionnaire-based usability evaluation involved 11 participants, with 100% self-reported beach discovery and an average interface clarity rating of 4.36/5. The formal 90% task-completion threshold remains unverified.",
     "testCommands": [
-      { "cwd": "frontend", "command": "npm run test:usability" },
-      { "cwd": "frontend", "command": "npm run test:e2e -- accessibility.e2e.ts usability.e2e.ts" }
+      {
+        "cwd": "frontend",
+        "command": "npm run test:usability"
+      },
+      {
+        "cwd": "frontend",
+        "command": "npm run test:e2e -- accessibility.e2e.ts usability.e2e.ts"
+      }
     ],
-    "references": ["tests/usability/README.md", "docs/testing/accessibility.md"],
-    "artifacts": []
+    "references": [
+      "tests/usability/README.md",
+      "docs/testing/accessibility.md",
+      "docs/testing/usability-evidence/README.md"
+    ],
+    "artifacts": [
+      {
+        "label": "Human usability evaluation results (CSV)",
+        "path": "usability/survey-summary.csv",
+        "description": "Aggregate questionnaire results from 11 participants; not formal six-task acceptance scores."
+      }
+    ]
   }
 ]
