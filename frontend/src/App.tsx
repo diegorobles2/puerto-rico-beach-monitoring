@@ -33,7 +33,7 @@ export default function App() {
     </header>
     {account ? <LoginPage session={auth.session} restoring={auth.restoring} sessionError={auth.error}>
       {auth.session && <ProfileSettings key={auth.session.user.id} userId={auth.session.user.id} state={profile} />}
-    </LoginPage> : <BeachPage signedIn={!!auth.session} username={profile.profile?.username} photoUrl={profile.photoUrl} initialBeachId={selectedBeach} onBeachSelect={setSelectedBeach} />}
+    </LoginPage> : <BeachPage signedIn={!!auth.session} userId={auth.session?.user.id} username={profile.profile?.username} photoUrl={profile.photoUrl} initialBeachId={selectedBeach} onBeachSelect={setSelectedBeach} />}
   </>;
 }
 

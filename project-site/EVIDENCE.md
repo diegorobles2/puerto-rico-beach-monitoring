@@ -21,7 +21,15 @@ The [Frontend CI run 44344283550](https://github.com/diegorobles2/puerto-rico-be
 
 These are dated fixture-based results, not a claim that this is the latest run. The objective summaries count the full browser suite once; they do not imply 49 tests per objective. Earlier failed local runs do not supersede this successful CI evidence. No generated browser report is bundled in this site.
 
-The corrected [accessibility record](../docs/testing/accessibility.md) distinguishes automated and browser-assisted checks from pending or inconclusive manual checks. The successful November 18 run does not verify screen-reader announcements, physical iOS/Android usability, actual browser zoom, Windows High Contrast, or human usability scores. Repository-documentation links on the built website follow the checkout's build commit, not the older test-run commit, so they include subsequent evidence corrections.
+The [accessibility record](../docs/testing/accessibility.md) distinguishes automated and browser-assisted checks from subsequent reviewer-reported manual verification. The December 9 documentation records reported passes for screen-reader interaction, browser zoom, High Contrast, physical-device interaction, non-color status communication, and reduced-motion behavior. These results do not establish complete WCAG 2.2 AA conformance.
+
+Repository-documentation links on the built website follow the checkout's build commit, not the older test-run commit, so they include subsequent evidence corrections.
+
+## Human usability evaluation
+
+The [human usability evaluation record](../docs/testing/usability-evidence/README.md) documents questionnaire responses from 11 participants. All participants reported successfully finding a beach and accessing its details, and the average interface clarity rating was 4.36 out of 5.
+
+Aggregate results are available in `public/evidence/usability/survey-summary.csv`. Individual participant responses are not published. The questionnaire provides empirical usability evidence but does not conclusively establish the original 90% six-task completion threshold. O4 therefore remains partially verified.
 
 ## Deployed demo check
 

@@ -302,6 +302,9 @@ button:disabled { cursor: not-allowed; opacity: .65; }
 .report-username { font-weight: 600; }
 .report-posted { font-size: 11px; color: hsl(var(--muted-foreground)); }
 .report-message { margin-top: 14px; white-space: pre-wrap; line-height: 1.7; }
+.report-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 12px; }
+.report-delete-confirm { display: flex; flex-direction: column; gap: 10px; }
+.report-delete-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-preview { display: flex; align-items: center; gap: 12px; }
 .profile-preview > span { width: 64px; height: 64px; }
 .profile-preview p:first-child { font-weight: 600; }

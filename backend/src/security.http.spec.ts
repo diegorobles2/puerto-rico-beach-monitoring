@@ -70,10 +70,15 @@ describe('Public API security boundaries', () => {
     expect(response.headers['access-control-allow-origin']).not.toBe('*');
   });
 
-  it('advertises only read methods in preflight responses', async () => {
-    const response = await request(app.getHttpServer()).options('/conditions/7/alerts')
-      .set('Origin', 'https://beaches.example').set('Access-Control-Request-Method', 'POST').expect(204);
-    expect(response.headers['access-control-allow-methods']).toBe('GET,HEAD,OPTIONS');
+  it.each([
+    ['POST', '/reports/7'], ['DELETE', '/reports/7/3'], ['POST', '/reports/7/3/flags'],
+  ])('allows the configured frontend to preflight %s %s with bearer credentials', async (method, path) => {
+    const response = await request(app.getHttpServer()).options(path)
+      .set('Origin', 'https://beaches.example').set('Access-Control-Request-Method', method)
+      .set('Access-Control-Request-Headers', 'authorization,content-type').expect(204);
+    expect(response.headers['access-control-allow-origin']).toBe('https://beaches.example');
+    expect(response.headers['access-control-allow-methods']).toBe('GET,HEAD,OPTIONS,POST,DELETE');
+    expect(response.headers['access-control-allow-headers']).toBe('authorization,content-type');
     expect(get).not.toHaveBeenCalled();
   });
 

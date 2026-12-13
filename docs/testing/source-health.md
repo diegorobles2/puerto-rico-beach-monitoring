@@ -74,6 +74,14 @@ The service, exporter, and CLI tests remain separate focused checks.
 
 ## Measured production baseline (#78)
 
+The [December 6 post-upgrade assessment](source-health-evidence/2026-12-06/README.md)
+retains two new 168-hour windows. The initial week includes a shared execution
+gap; the latest complete week has 100% covered slots for both sources, with
+DRNA 44/49 successful attempts (89.80%) and NWS 360/362 (99.45%). These are
+recorded execution measurements, not provider reachability or publication
+freshness. The deployment runbook documents the paid-backend single-owner
+approach and the limitations of host-unidentified history.
+
 The [November 22-29, 2026 assessment](source-health-evidence/2026-11-29/README.md) retains real read-only JSON/CSV exports and selected history rows. DRNA recorded two failed attempts and 7.14% slot coverage; NWS recorded two successful attempts and 0.60% slot coverage. The owner confirmed Render Free hosting. These results do not demonstrate continuous operation or O2 reachability acceptance.
 
 The same investigation reproduced a DRNA catalog failure caused by mixed-case station IDs. Uppercase normalization passed 51 focused DRNA/fidelity tests, and an adapter-only live check returned 35 stations and 35 observations. Production persistence and deployment of that fix remain separate verification steps. The retained report distinguishes this successful diagnostic from the failed historical baseline.

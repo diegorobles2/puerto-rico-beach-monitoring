@@ -11,6 +11,46 @@ const observation = { id: '101', beachId: '1', category: 'crowds', message: 'A f
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64');
 test.beforeEach(async ({ page }) => { await page.route(photo, route => route.fulfill({ contentType: 'image/png', body: png })); });
 
+test('signed-in visitors privately report a post and recover from errors without removing it', async ({ page, context }) => {
+  await context.addInitScript(({ user, token, expires }) => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({ access_token: token, refresh_token: 'fixture-refresh', token_type: 'bearer', expires_at: expires, user })), { user, token, expires: NOW.getTime() / 1000 + 3600 });
+  let failed = true;
+  const complaints: unknown[] = [];
+  await page.route('**/api/reports/**', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { items: [observation], nextCursor: null } });
+    expect(route.request().url()).toMatch(/\/reports\/1\/101\/flags$/);
+    expect(route.request().headers().authorization).toBe(`Bearer ${token}`);
+    complaints.push(route.request().postDataJSON());
+    return failed ? route.fulfill({ status: 500, json: { message: 'private internal detail' } }) : route.fulfill({ status: 204 });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Community reports', exact: true }).click();
+  const card = page.getByRole('article', { name: 'Report by beachfriend' });
+  await card.getByRole('button', { name: 'Report', exact: true }).click();
+  const form = card.getByRole('form', { name: 'Report inappropriate post' });
+  const reason = form.getByRole('combobox', { name: 'Reason for reporting' });
+  await expect(reason).toBeFocused();
+  await expect(form.getByRole('button', { name: 'Send complaint' })).toBeDisabled();
+  await reason.click();
+  await page.getByRole('option', { name: 'Spam or advertising', exact: true }).click();
+  await form.getByRole('button', { name: 'Send complaint' }).click();
+  await expect(form.getByRole('alert')).toContainText('could not be sent');
+  await expect(form).not.toContainText('private internal detail');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const scan = await new AxeBuilder({ page }).include('.community-reports').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(scan.violations.map(item => item.id)).toEqual([]);
+  await card.screenshot({ path: test.info().outputPath('complaint-mobile.png') });
+  await expect(card).toContainText(observation.message);
+  failed = false;
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await form.getByRole('button', { name: 'Send complaint' }).click();
+  await expect(card.getByText('Complaint sent for team review.')).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Reported', exact: true })).toBeFocused();
+  await expect(card).toContainText(observation.message);
+  expect(complaints).toEqual([{ reason: 'spam' }, { reason: 'spam' }]);
+});
+
 test('public reports show author photos and change with the selected beach', async ({ page, context }) => {
   await page.route('**/api/reports/**', route => {
     const id = new URL(route.request().url()).pathname.split('/').pop();
@@ -26,7 +66,10 @@ test('public reports show author photos and change with the selected beach', asy
   const report = page.getByRole('article', { name: 'Report by beachfriend' });
   await expect(report).toContainText(observation.message);
   await expect(report.getByRole('img', { name: "beachfriend's profile photo" })).toBeVisible();
+  await report.getByRole('button', { name: 'Report', exact: true }).click();
+  await expect(report.getByRole('link', { name: 'Log in to report this post' })).toBeVisible();
   await expect(report.locator('time')).toHaveAttribute('datetime', observation.createdAt);
+  await expect(page.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath('reports-desktop-fixtures.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 900 });
   const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).disableRules(['target-size']).analyze();
@@ -90,6 +133,59 @@ test('signed-in users post with verified credentials, retain drafts across tabs,
   await page.reload();
   await page.getByRole('tab', { name: 'Community reports', exact: true }).click();
   await expect(page.getByRole('article', { name: 'Report by diego' })).toBeVisible();
+});
+
+test('authors delete only their own reports after confirming, and failures keep the report', async ({ page, context }) => {
+  await context.addInitScript(({ user, token, expires }) => localStorage.setItem('sb-fixture-auth-token', JSON.stringify({ access_token: token, refresh_token: 'fixture-refresh', token_type: 'bearer', expires_at: expires, user })), { user, token, expires: NOW.getTime() / 1000 + 3600 });
+  await page.route('https://fixture.supabase.co/rest/v1/user_profiles*', route => route.fulfill({ json: [{ user_id: userId, username: 'diego', avatar_path: null }] }));
+  const own = { ...observation, id: '102', message: 'Lifeguard stand is open near the north end.', author: { userId, username: 'diego', avatarUrl: null } };
+  let deleted = false;
+  let fail = true;
+  const deletes: { url: string; authorization?: string }[] = [];
+  await page.route('**/api/reports/**', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { items: deleted ? [observation] : [own, observation], nextCursor: null } });
+    expect(route.request().method()).toBe('DELETE');
+    deletes.push({ url: new URL(route.request().url()).pathname, authorization: route.request().headers().authorization });
+    if (fail) return route.fulfill({ status: 503, json: { message: 'private internal detail' } });
+    deleted = true;
+    return route.fulfill({ status: 204, body: '' });
+  });
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Community reports', exact: true }).click();
+  const mine = page.getByRole('article', { name: 'Report by diego' });
+  const theirs = page.getByRole('article', { name: 'Report by beachfriend' });
+  await expect(mine).toContainText(own.message);
+  await expect(theirs.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0);
+
+  const remove = mine.getByRole('button', { name: 'Delete', exact: true });
+  await remove.click();
+  const confirm = mine.getByRole('group', { name: 'Confirm report deletion' });
+  await expect(confirm).toContainText('cannot be undone');
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('.community-reports').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).disableRules(['target-size']).analyze();
+  expect(scan.violations.map(item => item.id)).toEqual([]);
+  await page.keyboard.press('Enter');
+  await expect(confirm).toHaveCount(0);
+  await expect(remove).toBeFocused();
+  expect(deletes).toEqual([]);
+
+  await remove.click();
+  await confirm.getByRole('button', { name: 'Delete report' }).click();
+  await expect(mine.getByRole('alert')).toContainText('could not be deleted');
+  await expect(mine.getByRole('alert')).not.toContainText('private internal detail');
+  await expect(mine).toContainText(own.message);
+  expect(deletes).toEqual([{ url: '/api/reports/1/102', authorization: `Bearer ${token}` }]);
+
+  fail = false;
+  await confirm.getByRole('button', { name: 'Delete report' }).click();
+  await expect(mine).toHaveCount(0);
+  await expect(page.getByText('Your report was deleted.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write a report', exact: true })).toBeFocused();
+  await expect(theirs).toBeVisible();
+  await page.reload();
+  await page.getByRole('tab', { name: 'Community reports', exact: true }).click();
+  await expect(theirs).toBeVisible();
+  await expect(mine).toHaveCount(0);
 });
 
 test('pagination retries preserve existing reports and deduplicate overlapping pages', async ({ page }) => {

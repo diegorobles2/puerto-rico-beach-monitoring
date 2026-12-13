@@ -22,6 +22,19 @@ The passing regression suite includes the independent DRNA date-conversion negat
 
 ### Reproduce fidelity checks
 
+#### Historical input snapshots (December 6 maintenance)
+
+The original five inputs are now retained under
+`project-site/public/evidence/fidelity/2026-11-29/inputs/`, extracted from the
+recorded `sourceCommit` (`3c9a9bd`). Each copy matches its existing
+`normalizedLfSha256`; provenance and result files were not rewritten. The checker
+uses these revision snapshots rather than the current lockfile or fixtures, so
+security dependency updates do not invalidate a past experiment. Captured
+Windows byte hashes remain documentary evidence; Git snapshots are checked with
+the recorded LF-normalized hashes. Regression tests verify that current
+dependency changes pass, while tampered or missing historical inputs fail.
+No load or fidelity experiment was rerun for this maintenance.
+
 From `backend/`, using a supported Node version and installed locked dependencies; create the destination directory first. These are fixture checks, not load tests:
 
 ```sh

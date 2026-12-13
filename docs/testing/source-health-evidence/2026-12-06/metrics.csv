@@ -1,0 +1,3 @@
+windowStart,windowEnd,source,totalAttempts,successfulAttempts,failedAttempts,successPercentage,averageDurationMs,lastAttemptAt,lastSuccessAt,expectedRuns,coveredSlots,missingRuns,scheduleCoveragePercentage
+2026-11-29T04:00:00.000Z,2026-12-06T04:00:00.000Z,drna,48,43,5,89.58,30138.21,2026-12-06T03:31:27.207Z,2026-12-06T03:31:27.207Z,28,27,1,96.43
+2026-11-29T04:00:00.000Z,2026-12-06T04:00:00.000Z,nws,333,331,2,99.40,12040.24,2026-12-06T03:31:27.252Z,2026-12-06T03:31:27.252Z,336,308,28,91.67

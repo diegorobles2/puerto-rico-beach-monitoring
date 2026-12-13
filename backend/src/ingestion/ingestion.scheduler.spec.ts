@@ -127,6 +127,17 @@ describe('IngestionScheduler', () => {
     expect(jest.getTimerCount()).toBe(1);
   });
 
+  it('does not start background ingestion when both schedulers are disabled on a non-owner process', async () => {
+    process.env.NWS_SCHEDULER_ENABLED = 'false';
+    process.env.DRNA_SCHEDULER_ENABLED = 'false';
+    scheduler.start();
+    await jest.advanceTimersByTimeAsync(DRNA_REFRESH_INTERVAL_MS);
+    expect(jest.getTimerCount()).toBe(0);
+    expect(refreshZones).not.toHaveBeenCalled();
+    expect(refreshDrna).not.toHaveBeenCalled();
+    expect(historyInsert).not.toHaveBeenCalled();
+  });
+
   it('skips overlapping DRNA ticks without blocking NWS', async () => {
     let finish!: () => void;
     refreshDrna.mockReturnValueOnce(new Promise<void>(resolve => { finish = resolve; }));

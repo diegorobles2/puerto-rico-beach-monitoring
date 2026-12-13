@@ -1,9 +1,10 @@
 # O4 six-task usability tooling — issue #44
 
-This prepares a human acceptance study; it contains **no completed evaluator
-sessions or measured human success rates**. The task list follows proposal
-section 3.3. Accessibility verification remains #43. A successful fixture test
-or a browser session ending normally does not satisfy O4.
+This directory provides the controlled six-task human acceptance study protocol and supporting scoring tools. The task list follows proposal section 3.3. Accessibility verification remains documented separately under #43.
+
+A separate questionnaire-based human usability evaluation involving 11 participants has been conducted. Aggregate results, findings, and methodological limitations are documented in the [human usability evaluation record](../../docs/testing/usability-evidence/README.md). The formal 90% task-completion acceptance criterion remains unverified.
+
+A successful fixture test or a browser session ending normally does not satisfy O4.
 
 ## Files
 

@@ -46,8 +46,9 @@ const provenance = json(`${fidelity}/provenance.json`);
 for (const run of provenance.runs) assert.equal(run.exitCode, run.expectedExitCode);
 for (const output of provenance.outputs) assert.equal(hash(`${fidelity}/${output.path}`), output.sha256);
 for (const input of provenance.inputs) {
-  const normalized = read(input.path).toString('utf8').replaceAll('\r\n', '\n');
-  assert.equal(createHash('sha256').update(normalized).digest('hex'), input.normalizedLfSha256);
+  // Historical evidence belongs to its recorded revision, not the current dependencies/fixtures.
+  const normalized = read(`${fidelity}/inputs/${input.path}`).toString('utf8').replaceAll('\r\n', '\n');
+  assert.equal(createHash('sha256').update(normalized).digest('hex'), input.normalizedLfSha256, `Historical input changed: ${input.path}`);
 }
 const performance = `${base}/performance/2026-11-03`;
 const preserved = json(`${performance}/provenance.json`);

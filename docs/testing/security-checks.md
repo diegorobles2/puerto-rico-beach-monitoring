@@ -128,7 +128,10 @@ for this change.
   beach IDs are PostgreSQL bigint values; valid IDs retain HTTP 200/404 behavior.
 - Shared HTTP configuration is used by both production bootstrap and security
   tests. CORS permits the configured `FRONTEND_URL` (localhost fallback) and
-  advertises only GET/HEAD/OPTIONS. It does not enable credentialed requests.
+  permits GET/HEAD/OPTIONS plus POST/DELETE for authenticated community-report
+  actions. Preflight checks cover bearer Authorization and Content-Type headers.
+  Cookie-based cross-origin credentials remain disabled; write routes still
+  require their backend authentication and ownership checks.
 - CORS controls browser access; an unapproved origin may still receive an HTTP
   200 with a nonmatching allow-origin header. Public reads remain anonymous.
   CORS is not authentication or server-side abuse prevention.
